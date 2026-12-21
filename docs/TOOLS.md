@@ -161,6 +161,48 @@ lookbehind so the tool keeps working on Safari/iOS 15.4–16.3.
 **Browser note:** setting a text box's value from a script turns CR/CRLF into LF, but text
 typed or pasted into it keeps CR in Chromium. The line-ending option handles both.
 
+## Bijoy ⇄ Unicode Converter
+
+`src/calc/bijoy.ts`, view `src/ui/tools/bijoyConverter.ts`, route `/tool/bijoy-unicode-converter/`.
+
+- **Encoding:** the common SutonnyMJ (Bijoy) layout. Text copied from Word arrives as
+  Windows-1252 symbols (`‡`, `©`, `Ö` …); the same bytes decoded as Latin-1 (C1 controls) are
+  accepted too.
+- **Order:** Bijoy stores ি ে ৈ before the consonant cluster and the reph (`©`) after it. The
+  converter moves the reph in front of the cluster (as র্) and the vowel sign after it, then
+  joins ে + া → ো and ে + ৗ → ৌ. The reverse direction does the opposite; ো and ৌ are written
+  as `‡ … v` and `‡ … Š`.
+- **Conjuncts:** codes with their own glyph (e.g. `³` ক্ত, `Á` জ্ঞ, `š¿` ন্ত্র) become Unicode
+  conjuncts. Unicode → Bijoy picks the dedicated code where there is one, else a phala sign
+  (`¨` ্য, `Ö` ্র, `¡` ্ব, `¥` ্ম, `œ` ্ন, `ø` ্ল), else a visible hasanta (`&`).
+  র + ZWJ + ্য (র‍্য) maps to `i¨`.
+- **Choices where Bijoy has several codes:** output uses `‡` for ে, `y` for ু, `…` for ৃ and
+  `¡` for ব-ফলা; input accepts all of them.
+- **Normal form:** Unicode output is NFC, the form recommended for the web; in NFC, ড় ঢ় য় are
+  stored as ড ঢ য + nukta. Unicode → Bijoy accepts either spelling.
+- **Limits:** characters outside the table are kept unchanged. English words in Unicode → Bijoy
+  output look wrong in a Bijoy font, as they do in Bijoy itself. The page warns when the input
+  already looks like the other encoding; it never switches direction by itself.
+- Tests: `tests/calc/bijoy.test.ts` (known spellings both ways, round trips of mixed text).
+
+## Land Measurement Converter
+
+`src/calc/land.ts`, view `src/ui/tools/landConverter.ts`, route `/tool/land-converter/`.
+
+- **Units (square feet each):** decimal/shatak 435.6, katha 720, bigha 14,400, acre 43,560,
+  chhatak 45, ojutangsho 4.356, square foot 1, square yard 9, square metre 1 / 0.09290304,
+  hectare 10,000 / 0.09290304 (the foot is exactly 0.3048 m).
+- **Relations:** 1 acre = 100 decimals; 1 decimal = 100 ojutangsho; 1 bigha = 20 katha;
+  1 katha = 16 chhatak. "1 bigha = 33 decimals" is a rounded figure (33.0579 exactly).
+- **Breakdown:** the area is also given as whole bigha, katha and chhatak plus the remaining
+  square feet (rounded to 0.01 sq ft first, so floating-point error cannot drop a unit).
+- **Display:** up to 4 decimals without trailing zeros, South-Asian grouping; tiny non-zero
+  values get more decimals instead of showing 0. The unit typed in is not repeated.
+- **Input:** English or Bangla digits, commas allowed; negative numbers are rejected; areas over
+  10^13 sq ft are refused as too large.
+- **Not included:** regional units (gonda, kani, kear …) because their size differs between
+  districts.
+
 ## Word & Character Counter
 
 Route `#/tool/text-counter` (registry ID kept from Milestone 1). Code: `src/calc/textCount.ts`

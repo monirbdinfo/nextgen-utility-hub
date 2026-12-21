@@ -76,7 +76,7 @@ describe('tool pages', () => {
   it('show available counts on cards', () => {
     const root = open('');
     const counts = [...root.querySelectorAll('.card-count')].map((c) => c.textContent);
-    expect(counts[0]).toBe('5 available tools');
+    expect(counts[0]).toBe('6 available tools');
     expect(counts[3]).toBe('9 available tools');
     expect(counts[4]).toBe('26 available tools');
   });
@@ -182,6 +182,7 @@ describe('age calculator', () => {
       'Loan EMI Calculator',
       'Bandwidth & Data Usage',
       'Unit Converter',
+      'Land Measurement Converter',
     ]);
   });
 
@@ -194,6 +195,7 @@ describe('age calculator', () => {
       'Loan EMI Calculator',
       'Bandwidth & Data Usage',
       'Unit Converter',
+      'Land Measurement Converter',
       'View all tools',
     ]);
     expect($(sub, '[aria-current="page"]').textContent).toBe('Age Calculator');
@@ -471,6 +473,7 @@ describe('number and Taka words', () => {
       '/tool/taka-in-words/',
       '/tool/date-formatter/',
       '/tool/unicode-cleaner/',
+      '/tool/bijoy-unicode-converter/',
     ]);
   });
 

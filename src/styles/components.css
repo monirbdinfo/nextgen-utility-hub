@@ -1889,6 +1889,15 @@
   margin-top: var(--space-1);
 }
 
+/* A field placed after a radio group (Bijoy converter: direction first, then the text). */
+.radio-group + .field {
+  margin-top: var(--space-5);
+}
+
+.tool-form > .radio-group:first-child {
+  margin-top: 0;
+}
+
 .form-actions {
   display: flex;
   flex-wrap: wrap;
