@@ -122,7 +122,7 @@ test('language switch keeps the tool state', async ({ page }) => {
 test('navigation between toolkit and tools supports back and forward', async ({ page }) => {
   await page.goto('/#/category/bangla');
   await page.getByRole('link', { name: 'Taka in Words' }).click();
-  await expect(page).toHaveURL(/#\/tool\/taka-in-words$/);
+  await expect(page).toHaveURL(/\/tool\/taka-in-words\/$/);
   await expect(page.locator('#tool-title')).toBeFocused();
   // The sidebar also lists the toolkit's tools on a tool page; use the related link in main.
   await page.getByRole('main').getByRole('link', { name: 'Date Text Formatter' }).click();
@@ -148,7 +148,7 @@ test('works under the GitHub Pages sub-path', async ({ page }) => {
   await page.getByRole('tab', { name: 'In English words' }).click();
   await expect(page.locator('#nw-panel-en .nw-words')).toHaveText('Two Thousand Twenty-Six');
   await page.getByLabel('Breadcrumb').getByRole('link', { name: 'Home' }).click();
-  await expect(page).toHaveURL(`${base}#/`);
+  await expect(page).toHaveURL(base);
   await expect(page.locator('.card')).toHaveCount(6);
   expect(errors).toEqual([]);
 });

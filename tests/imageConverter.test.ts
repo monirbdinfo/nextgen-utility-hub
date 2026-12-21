@@ -402,7 +402,8 @@ describe('Image Converter view', () => {
     expect($(root, '.image-meta').textContent).toContain('ছবি ১.png');
     expect(resultText(root)).toContain('৫.৯ KB ছোট (৬০.০%)');
     expect($<HTMLAnchorElement>(root, '#convert-download').download).toBe('ছবি ১-converted.jpg');
-    expect(Object.keys(localStorage)).toEqual(['nguh.lang']);
+    // Only preferences and the recently used tool's id are stored, never what was entered.
+    expect(Object.keys(localStorage).sort()).toEqual(['nguh.lang', 'nguh.recent']);
     expect(sessionStorage.length).toBe(0);
   });
 });

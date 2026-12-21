@@ -19,7 +19,7 @@ import {
 import { defineStrings } from '../../i18n';
 import { h } from '../../lib/dom';
 import { getTool } from '../../registry';
-import { toHash } from '../../router/router';
+import { toHref } from '../../router/router';
 import { icon, type UiIcon } from '../icons';
 import {
   bindMemo,
@@ -1059,7 +1059,7 @@ export const qrCodeGenerator: ToolView = (ctx) => {
               {},
               h(
                 'a',
-                { href: toHash({ name: 'tool', id: t.id }), class: 'qg-related-link' },
+                { href: toHref({ name: 'tool', id: t.id }), class: 'qg-related-link' },
                 h(
                   'span',
                   { class: 'qg-related-icon', 'aria-hidden': 'true' },

@@ -11,7 +11,7 @@ branches appear there only after they are merged into `main`. See [Deployment](#
 
 ## Status: all registry tools available
 
-All 68 registry tools are **Available**. Some of them are deliberately limited where a browser
+All 70 registry tools are **Available**. Some of them are deliberately limited where a browser
 or the available data cannot do more (each tool page says how). See
 [docs/PROJECT_ROADMAP.md](docs/PROJECT_ROADMAP.md). The table below lists the early tools; the
 full list is in the roadmap and on the site.
@@ -32,12 +32,16 @@ full list is in the roadmap and on the site.
 | Image Compressor — quality slider or target size, JPEG/WebP/PNG, honest size comparison       | Privacy-First Files  |
 | Image Converter — JPEG ⇄ PNG ⇄ WebP at the original size; verified output format              | Privacy-First Files  |
 | Photo & Signature Resizer — exact pixel size, crop or white padding (no stretching), KB limit | Privacy-First Files  |
+| Bijoy ⇄ Unicode Converter — SutonnyMJ text to Unicode and back; reph, vowel signs, conjuncts  | Bangla Number & Text |
+| Land Measurement Converter — decimal, katha, bigha, acre, chhatak, sq ft, sq m, hectare       | General Utilities    |
 
 Platform features: NextGen Tech BD app shell (logo header, left sidebar with all toolkits
 that becomes a drawer on small screens, site search in the hero on the home page and in the
 header on tool pages), home page with toolkit cards, featured tools and an About strip,
 Bangla/English toggle (persisted, sets `<html lang>`), light/dark theme, keyboard-accessible
-search, hash routing with deep links, typed central registry. Calculation conventions, rounding rules and limitations are in
+search, clean URLs (`/tool/<id>/`) with a prerendered page per route for search engines,
+installable app that works offline (PWA), favourite and recently used tools, typed central
+registry. Calculation conventions, rounding rules and limitations are in
 [docs/TOOLS.md](docs/TOOLS.md).
 
 Not available yet: recruiter-specific photo/signature presets (no verified official source yet).
@@ -116,8 +120,11 @@ The site is a static build published to GitHub Pages by
   `id-token: write`. No secrets are used. A deployment that is already running is never cancelled;
   a newer run waits for it (GitHub keeps only the latest waiting run).
 - **Base path:** `vite.config.ts` uses `base: './'`, so asset URLs are relative and work under
-  the `/nextgen-utility-hub/` sub-path. Routing is hash-based (`#/category/<id>`), so no
-  `404.html` fallback is needed for deep links.
+  the `/nextgen-utility-hub/` sub-path. Every route has its own built page
+  (`tool/<id>/index.html`, with asset paths rewritten for its folder), so deep links open
+  directly; `404.html` sends unknown paths to the home page.
+- **SEO:** canonical URLs, Open Graph tags and `sitemap.xml` use `https://tools.nextgentechbd.com/`.
+  Build with `SITE_URL=https://example.org/ npm run build` to use another address.
 
 ### One-time repository settings (manual)
 
@@ -132,18 +139,32 @@ The site is a static build published to GitHub Pages by
 
 ## Routing
 
-Hash-based, so it works on static hosting without server rewrites:
+Clean paths with the History API. The build writes a real HTML file for each route
+(`build/seoPages.ts`), so every URL works on static hosting without server rewrites and has
+its own title, description, canonical link, Open Graph tags and JSON-LD:
 
 | URL               | View                               |
 | ----------------- | ---------------------------------- |
-| `#/`              | Home with all toolkits             |
-| `#/category/<id>` | One toolkit and its tools          |
-| `#/tool/<id>`     | A tool page (available tools only) |
+| `/`               | Home with all toolkits             |
+| `/category/<id>/` | One toolkit and its tools          |
+| `/tool/<id>/`     | A tool page (available tools only) |
 | anything else     | Falls back to home                 |
 
-Category ids: `general`, `jobs`, `bangla`, `files`, `network`. A `#/tool/<id>` URL for a
-planned or unknown tool falls back to home. Plain fragments such as
-`#about` are treated as in-page anchors, not routes.
+Category ids: `general`, `jobs`, `bangla`, `files`, `network`, `productivity`. A URL for a
+planned or unknown tool falls back to home. Old hash links (`#/tool/<id>`) still work: the app
+opens the tool and replaces the address with the clean path. Plain fragments such as `#about`
+are treated as in-page anchors, not routes. The build also writes `sitemap.xml` and
+`robots.txt`.
+
+## Offline use and installing (PWA)
+
+`public/manifest.webmanifest` and the icons in `public/icons/` make the site installable; an
+**Install app** button appears in the header when the browser offers it. `build/pwa.ts`
+generates `sw.js`, which keeps the site's own files (every page and built asset) in Cache
+Storage so tools open without a connection. Pages are fetched from the network first, so a new
+deployment shows at once; the Image to Text language files are cached the first time they are
+used. The service worker never handles requests to other hosts (the online network tools) and
+never caches the latency probe. It stores no data entered into a tool.
 
 ## Accessibility
 
@@ -185,7 +206,9 @@ docs/         Roadmap, tool conventions, category audit, licensing
 ## Privacy, security and limitations
 
 - Static site: no server, accounts, cookies, analytics or external requests. Language and
-  theme preferences are kept in `localStorage` only. The only exceptions are the online tools
+  theme preferences, favourite tools and the last six tools opened (tool ids only, never what
+  was entered) are kept in `localStorage` only; "Clear recent" on the home page removes the
+  list. The offline cache holds only the site's own files. The only exceptions are the online tools
   listed above, and only when the user presses their button. No API key is used anywhere.
   Each says what is sent and to whom before use (see
   [docs/TOOLS.md](docs/TOOLS.md#online-network-tools-ip-lookup-ip-to-hostname-dns-lookup-domain-to-ip-latency-check)).

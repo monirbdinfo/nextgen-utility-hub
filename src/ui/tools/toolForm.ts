@@ -54,6 +54,8 @@ export interface ToolFormOptions {
   notesTitle?: string;
   /** Recompute on every change. An `empty` error then clears the result instead of showing it. */
   live?: boolean;
+  /** With `live`: also show the result for the starting values as soon as the form opens. */
+  computeOnOpen?: boolean;
   /** Keep this form's remembered values apart from another form on the same page. */
   memoPrefix?: string;
   /** Name of the result area, when a page has more than one (landmarks need unique names). */
@@ -221,6 +223,7 @@ export function toolForm(ctx: ToolContext, opts: ToolFormOptions): HTMLElement {
       c.target.addEventListener('input', update);
       c.target.addEventListener('change', update);
     }
+    if (opts.computeOnOpen) update();
   }
 
   return h(

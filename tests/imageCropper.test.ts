@@ -524,7 +524,8 @@ describe('Image Cropper view', () => {
     expect($(root, 'h1').textContent).toBe('ছবি ক্রপার');
     expect($<HTMLElement>(root, '.image-output').hidden).toBe(false);
     expect($(root, '.result').textContent).toContain('৩২০ × ২৪০ পিক্সেল');
-    expect(Object.keys(localStorage)).toEqual(['nguh.lang']);
+    // Only preferences and the recently used tool's id are stored, never what was entered.
+    expect(Object.keys(localStorage).sort()).toEqual(['nguh.lang', 'nguh.recent']);
     expect(sessionStorage.length).toBe(0);
   });
 });

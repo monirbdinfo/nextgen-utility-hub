@@ -78,7 +78,7 @@ describe('planned tools', () => {
     key(input, 'ArrowDown');
     key(input, 'Enter');
     window.dispatchEvent(new HashChangeEvent('hashchange'));
-    expect(location.hash).toBe('#/category/network');
+    expect(location.pathname).toBe('/category/network/');
     expect(root.querySelector('#category-heading')?.textContent).toBe(
       'Network & IT Diagnostic Toolkit',
     );

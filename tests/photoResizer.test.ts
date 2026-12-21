@@ -382,7 +382,8 @@ describe('Photo & Signature Resizer view', () => {
     expect($(root, '#photo-fit-pad').checked).toBe(true);
     expect(resultText(root)).toContain('৩০০ × ৩০০ পিক্সেল');
     expect(resultText(root)).toContain('উপরে ও নিচে');
-    expect(Object.keys(localStorage)).toEqual(['nguh.lang']);
+    // Only preferences and the recently used tool's id are stored, never what was entered.
+    expect(Object.keys(localStorage).sort()).toEqual(['nguh.lang', 'nguh.recent']);
     expect(sessionStorage.length).toBe(0);
   });
 

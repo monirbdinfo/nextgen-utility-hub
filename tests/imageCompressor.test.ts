@@ -178,11 +178,11 @@ describe('Image Compressor view', () => {
         a.getAttribute('href'),
       ),
     ).toEqual([
-      '#/tool/image-converter',
-      '#/tool/image-resizer',
-      '#/tool/image-cropper',
-      '#/tool/job-photo-resizer',
-      '#/tool/pdf-create',
+      '/tool/image-converter/',
+      '/tool/image-resizer/',
+      '/tool/image-cropper/',
+      '/tool/job-photo-resizer/',
+      '/tool/pdf-create/',
     ]);
     expect(root.querySelector('.related')).toBeNull();
   });
@@ -500,7 +500,8 @@ describe('Image Compressor view', () => {
     expect($(root, '.quality-value').textContent).toBe('৭০%');
     expect(resultText(root)).toContain('৫.৯ KB ছোট (৬০.০%)');
     expect(resultText(root)).toContain('২.৫০ : ১');
-    expect(Object.keys(localStorage)).toEqual(['nguh.lang']);
+    // Only preferences and the recently used tool's id are stored, never what was entered.
+    expect(Object.keys(localStorage).sort()).toEqual(['nguh.lang', 'nguh.recent']);
     expect(sessionStorage.length).toBe(0);
   });
 

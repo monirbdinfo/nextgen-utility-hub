@@ -14,7 +14,7 @@ export interface AppState {
 export interface AppContext {
   state: AppState;
   t(key: MessageKey, vars?: Record<string, string | number>): string;
-  /** Change route through the URL hash so back/forward works. `focusId` is focused after render. */
+  /** Change route through the History API so back/forward works. `focusId` is focused after render. */
   navigate(route: Route, focusId?: string): void;
   setLang(lang: Lang): void;
   setTheme(theme: Theme): void;

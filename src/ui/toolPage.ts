@@ -1,7 +1,8 @@
 import { h } from '../lib/dom';
+import { isFavorite, toggleFavorite } from '../lib/userTools';
 import { getCategory, toolsByCategory, type Tool } from '../registry';
 import { fromLocalDate } from '../calc/dates';
-import { toHash } from '../router/router';
+import { toHref } from '../router/router';
 import { ageHeroArt } from './art/ageHero';
 import { compressHeroArt } from './art/compressHero';
 import { numberHeroArt } from './art/numberHero';
@@ -32,11 +33,28 @@ export function createToolPage(ctx: AppContext, tool: Tool, store: ToolStore): H
     h(
       'ol',
       {},
-      h('li', {}, h('a', { href: toHash({ name: 'home' }) }, t('home'))),
-      h('li', {}, h('a', { href: toHash({ name: 'category', id: tool.category }) }, catName)),
+      h('li', {}, h('a', { href: toHref({ name: 'home' }) }, t('home'))),
+      h('li', {}, h('a', { href: toHref({ name: 'category', id: tool.category }) }, catName)),
       h('li', { 'aria-current': 'page' }, tool.name[lang]),
     ),
   );
+
+  // Favourite toggle: saved in this browser only (see lib/userTools.ts).
+  const favBtn = h(
+    'button',
+    {
+      id: 'fav-btn',
+      class: 'btn btn-fav',
+      type: 'button',
+      'aria-pressed': String(isFavorite(tool.id)),
+      title: t('favoriteHint'),
+    },
+    icon('star', 16),
+    h('span', {}, t('favorite')),
+  );
+  favBtn.addEventListener('click', () => {
+    favBtn.setAttribute('aria-pressed', String(toggleFavorite(tool.id)));
+  });
 
   const related = toolsByCategory(tool.category).filter(
     (x) => x.id !== tool.id && x.status === 'available',
@@ -90,6 +108,7 @@ export function createToolPage(ctx: AppContext, tool: Tool, store: ToolStore): H
                 h('span', { class: 'pill pill-private' }, icon('lock', 14), t('badgePrivate')),
                 h('span', { class: 'pill pill-nostore' }, icon('eye-off', 14), t('badgeNoStorage')),
               ]),
+          favBtn,
         ),
       ),
       art ? h('div', { class: 'tool-header-illustration' }, art) : null,
@@ -119,7 +138,7 @@ export function createToolPage(ctx: AppContext, tool: Tool, store: ToolStore): H
                 {},
                 h(
                   'a',
-                  { href: toHash({ name: 'tool', id: r.id }), class: 'related-link' },
+                  { href: toHref({ name: 'tool', id: r.id }), class: 'related-link' },
                   r.name[lang],
                   icon('arrow-right', 16),
                 ),

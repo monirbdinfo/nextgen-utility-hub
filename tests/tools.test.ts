@@ -69,14 +69,14 @@ describe('tool pages', () => {
     const items = [...root.querySelectorAll('.tool')];
     expect(items[0]?.id).toBe('tool-image-compressor');
     expect($<HTMLAnchorElement>(items[0]!, 'a').getAttribute('href')).toBe(
-      '#/tool/image-compressor',
+      '/tool/image-compressor/',
     );
   });
 
   it('show available counts on cards', () => {
     const root = open('');
     const counts = [...root.querySelectorAll('.card-count')].map((c) => c.textContent);
-    expect(counts[0]).toBe('5 available tools');
+    expect(counts[0]).toBe('6 available tools');
     expect(counts[3]).toBe('9 available tools');
     expect(counts[4]).toBe('26 available tools');
   });
@@ -93,7 +93,7 @@ describe('tool pages', () => {
     const root = open('#/tool/emi-calculator');
     $<HTMLAnchorElement>(root, '.nav a[href="#about"]').click();
     window.dispatchEvent(new HashChangeEvent('hashchange'));
-    expect(location.hash).toBe('#/');
+    expect(location.pathname).toBe('/');
     expect(document.activeElement?.id).toBe('about-title');
   });
 });
@@ -182,6 +182,7 @@ describe('age calculator', () => {
       'Loan EMI Calculator',
       'Bandwidth & Data Usage',
       'Unit Converter',
+      'Land Measurement Converter',
     ]);
   });
 
@@ -194,6 +195,7 @@ describe('age calculator', () => {
       'Loan EMI Calculator',
       'Bandwidth & Data Usage',
       'Unit Converter',
+      'Land Measurement Converter',
       'View all tools',
     ]);
     expect($(sub, '[aria-current="page"]').textContent).toBe('Age Calculator');
@@ -467,10 +469,11 @@ describe('number and Taka words', () => {
         a.getAttribute('href'),
       ),
     ).toEqual([
-      '#/tool/digit-converter',
-      '#/tool/taka-in-words',
-      '#/tool/date-formatter',
-      '#/tool/unicode-cleaner',
+      '/tool/digit-converter/',
+      '/tool/taka-in-words/',
+      '/tool/date-formatter/',
+      '/tool/unicode-cleaner/',
+      '/tool/bijoy-unicode-converter/',
     ]);
   });
 
@@ -724,7 +727,8 @@ describe('word and character counter', () => {
     $<HTMLButtonElement>(root, '[aria-label="Switch language to Bangla"]').click();
     expect($<HTMLTextAreaElement>(root, '#count-input').value).toBe('One two.');
     expect(value(root, 'words')).toBe('২');
-    expect(Object.keys(localStorage)).toEqual(['nguh.lang']);
+    // Only preferences and the recently used tool's id are stored, never what was entered.
+    expect(Object.keys(localStorage).sort()).toEqual(['nguh.lang', 'nguh.recent']);
     $<HTMLButtonElement>(root, '#count-reset').click();
     expect($<HTMLTextAreaElement>(root, '#count-input').value).toBe('');
     expect(value(root, 'words')).toBe('০');

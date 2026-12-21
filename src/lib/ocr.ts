@@ -5,6 +5,7 @@
  * cached in IndexedDB; the browser's normal HTTP cache keeps the engine files.
  */
 
+import { appBaseUrl } from '../router/router';
 export type OcrLanguage = 'eng' | 'ben' | 'eng+ben';
 export const OCR_LANGUAGES: readonly OcrLanguage[] = ['eng', 'ben', 'eng+ben'];
 
@@ -83,7 +84,7 @@ export async function recognise(
   signal.addEventListener('abort', stop);
   try {
     worker = await tesseract.createWorker(language, tesseract.OEM.LSTM_ONLY, {
-      ...ocrAssetUrls(document.baseURI),
+      ...ocrAssetUrls(appBaseUrl()),
       workerBlobURL: false,
       cacheMethod: 'none',
       gzip: true,

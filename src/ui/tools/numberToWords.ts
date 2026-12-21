@@ -10,7 +10,7 @@ import {
 import { defineStrings } from '../../i18n';
 import { h } from '../../lib/dom';
 import { toolsByCategory, type Lang } from '../../registry';
-import { toHash } from '../../router/router';
+import { toHref } from '../../router/router';
 import { icon, type UiIcon } from '../icons';
 import { TOOL_ICONS } from '../toolkits';
 import { wordsStrings } from './wordsShared';
@@ -675,7 +675,7 @@ export const numberToWordsTool: ToolView = (ctx) => {
                 {},
                 h(
                   'a',
-                  { href: toHash({ name: 'tool', id: t.id }), class: 'nw-related-link' },
+                  { href: toHref({ name: 'tool', id: t.id }), class: 'nw-related-link' },
                   h(
                     'span',
                     { class: 'nw-related-icon card-icon card-bangla' },

@@ -1,7 +1,7 @@
 import { h } from '../lib/dom';
 import { categories, getTool, toolsByCategory, type CategoryId } from '../registry';
 import type { Route } from '../router/router';
-import { toHash } from '../router/router';
+import { toHref } from '../router/router';
 import { REPO_URL, type AppContext } from './context';
 import { icon } from './icons';
 
@@ -19,14 +19,14 @@ export function createSidebar(ctx: AppContext): SidebarHandle {
 
   const home = h(
     'a',
-    { href: toHash({ name: 'home' }), class: 'nav-link side-link' },
+    { href: toHref({ name: 'home' }), class: 'nav-link side-link' },
     h('span', { class: 'side-icon' }, icon('home', 20)),
     h('span', { class: 'side-label' }, t('navHome')),
   );
   const toolkitLinks = categories.map((cat) => {
     const link = h(
       'a',
-      { href: toHash({ name: 'category', id: cat.id }), class: 'nav-link side-link' },
+      { href: toHref({ name: 'category', id: cat.id }), class: 'nav-link side-link' },
       h('span', { class: `side-icon side-icon-tile card-${cat.id}` }, icon(cat.icon, 18)),
       h('span', { class: 'side-label' }, cat.name[state.lang]),
       h('span', { class: 'side-chevron', 'aria-hidden': 'true' }, icon('chevron-right', 16)),
@@ -54,7 +54,7 @@ export function createSidebar(ctx: AppContext): SidebarHandle {
       ...shown.map((x) => {
         const a = h(
           'a',
-          { href: toHash({ name: 'tool', id: x.id }), class: 'side-sublink' },
+          { href: toHref({ name: 'tool', id: x.id }), class: 'side-sublink' },
           x.name[state.lang],
         );
         if (x.id === toolId) a.setAttribute('aria-current', 'page');
@@ -66,7 +66,7 @@ export function createSidebar(ctx: AppContext): SidebarHandle {
         h(
           'a',
           {
-            href: toHash({ name: 'category', id: entry.id }),
+            href: toHref({ name: 'category', id: entry.id }),
             class: 'side-sublink side-sublink-all',
           },
           t('viewAllTools'),

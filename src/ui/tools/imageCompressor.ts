@@ -27,7 +27,7 @@ import {
   type EncodedImage,
 } from '../../lib/imageCanvas';
 import { getTool } from '../../registry';
-import { toHash } from '../../router/router';
+import { toHref } from '../../router/router';
 import { icon, type UiIcon } from '../icons';
 import { IMG, imageFormatters, imageInput, type LoadedImage } from './imageInput';
 import { bindMemo, field, notes, resultPanel, textInput, type ToolView } from './kit';
@@ -941,7 +941,7 @@ export const imageCompressor: ToolView = (ctx) => {
               {},
               h(
                 'a',
-                { href: toHash({ name: 'tool', id: t.id }), class: 'ic-related-link' },
+                { href: toHref({ name: 'tool', id: t.id }), class: 'ic-related-link' },
                 h(
                   'span',
                   { class: `ic-related-icon ic-rel-${t.id}`, 'aria-hidden': 'true' },

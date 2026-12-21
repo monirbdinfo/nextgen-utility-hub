@@ -50,7 +50,7 @@ test('search is keyboard operable end to end', async ({ page }) => {
   await page.keyboard.press('ArrowDown');
   await expect(page.getByRole('option').first()).toHaveAttribute('aria-selected', 'true');
   await page.keyboard.press('Enter');
-  await expect(page).toHaveURL(/#\/tool\/dns-lookup$/);
+  await expect(page).toHaveURL(/\/tool\/dns-lookup\/$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('DNS Lookup');
   await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
 });
@@ -117,7 +117,7 @@ test('toolkit cards stay visible, mark the open toolkit and show its tools below
   ).toHaveAttribute('aria-current', 'page');
   const cards = page.getByRole('navigation', { name: 'Filter by toolkit' });
   await cards.getByRole('link', { name: 'Job Application Toolkit' }).click();
-  await expect(page).toHaveURL(/#\/category\/jobs$/);
+  await expect(page).toHaveURL(/\/category\/jobs\/$/);
   await expect(page.locator('.card')).toHaveCount(6);
   await expect(cards.getByRole('link', { name: 'Job Application Toolkit' })).toHaveAttribute(
     'aria-current',
@@ -148,6 +148,6 @@ test('tool pages have the search in the header', async ({ page }) => {
   await search.fill('taka');
   await page.keyboard.press('ArrowDown');
   await page.keyboard.press('Enter');
-  await expect(page).toHaveURL(/#\/tool\/taka-in-words$/);
+  await expect(page).toHaveURL(/\/tool\/taka-in-words\/$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Taka in Words');
 });

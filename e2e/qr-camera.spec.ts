@@ -31,7 +31,10 @@ test('leaving the tool releases the camera', async ({ page }) => {
       (document.querySelector('video') as HTMLVideoElement).srcObject as MediaStream
     ).getTracks();
   });
-  await page.goto('/#/tool/rot13-decoder');
+  // In-app navigation (same document), as when the user follows a link.
+  await page.evaluate(() => {
+    location.hash = '#/tool/rot13-decoder';
+  });
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('ROT13 Decoder / Encoder');
   expect(
     await page.evaluate(() =>

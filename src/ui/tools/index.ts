@@ -1,4 +1,6 @@
 import { ageCalculator } from './ageCalculator';
+import { bijoyConverter } from './bijoyConverter';
+import { landConverter } from './landConverter';
 import { dateDifferenceTool } from './dateDifference';
 import { bandwidthCalculator } from './bandwidthCalculator';
 import { unitConverter } from './unitConverter';
@@ -57,6 +59,8 @@ import { unicodeCleaner } from './unicodeCleaner';
 /** View for every `available` tool, keyed by registry id (checked in tests/registry.test.ts). */
 export const toolViews: Readonly<Record<string, ToolView>> = {
   'age-calculator': ageCalculator,
+  'bijoy-unicode-converter': bijoyConverter,
+  'land-converter': landConverter,
   'date-difference': dateDifferenceTool,
   'emi-calculator': emiCalculator,
   'text-counter': textCounter,

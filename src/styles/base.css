@@ -119,3 +119,10 @@ section[id],
     scroll-behavior: auto !important;
   }
 }
+
+/* Page text written into each route's HTML at build time; the app replaces it on start. */
+.seo-fallback {
+  max-width: 60rem;
+  margin: 2rem auto;
+  padding: 0 1rem;
+}
