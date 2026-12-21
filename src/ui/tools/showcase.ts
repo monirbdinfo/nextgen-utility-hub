@@ -23,7 +23,10 @@ export interface ShowcaseExample {
   badge: string;
   title: string;
   sub: string;
-  /** Control id → value. Each control gets the value and input/change events. */
+  /**
+   * Control id → value, applied in this order; each control then gets input and change events.
+   * For a radio or checkbox the value ticks it ('1') or clears it ('0').
+   */
   values: Record<string, string>;
 }
 
@@ -112,7 +115,10 @@ export function showcase(ctx: ToolContext, layout: HTMLElement, spec: ShowcaseSp
         `#${id}`,
       );
       if (!el) continue;
-      el.value = value;
+      // Radios and checkboxes: any value but '', '0' or 'false' ticks them.
+      if (el instanceof HTMLInputElement && (el.type === 'radio' || el.type === 'checkbox'))
+        el.checked = !['', '0', 'false'].includes(value);
+      else el.value = value;
       el.dispatchEvent(new Event('input', { bubbles: true }));
       el.dispatchEvent(new Event('change', { bubbles: true }));
       first ??= el;

@@ -7447,3 +7447,21 @@ a.btn {
 .sc-form .form-actions > .sc-swap {
   flex: 0 1 auto;
 }
+
+/* Long text tools (Unicode Cleaner) keep input and result stacked at every width. */
+@container scpage (min-width: 900px) {
+  .tool-layout.sc-main.tool-layout-stacked {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Bangla toolkit pages: purple headline tile, as on Number to Words. */
+.sc-cat-bangla .sc-result .result-row-primary {
+  background: linear-gradient(135deg, #6d28d9, #7c3aed 55%, #2563eb);
+}
+
+/* Text tools: the output box sits in the result card without an extra frame. */
+.sc-result > .field textarea,
+.sc-result .field textarea {
+  min-height: 9rem;
+}

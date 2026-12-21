@@ -1,11 +1,17 @@
 import { expect, test } from '@playwright/test';
 
+/** Pages built with showcase(): General Utilities and Bangla Number & Text. */
 const PAGES = [
   'date-difference',
   'emi-calculator',
   'bandwidth-calculator',
   'unit-converter',
   'land-converter',
+  'digit-converter',
+  'taka-in-words',
+  'date-formatter',
+  'unicode-cleaner',
+  'bijoy-unicode-converter',
 ];
 const WIDTHS = [1440, 1024, 768, 390, 320];
 
@@ -16,7 +22,17 @@ for (const id of PAGES) {
       await page.goto(`/tool/${id}/`);
       // Fill in the first example so the result tiles are on screen too.
       await page.locator('.sc-example').first().click();
-      await expect(page.locator('.sc-result .result-value').first()).not.toHaveText(/^—?$/);
+      // Something is shown in the result card: a value tile or the converted text.
+      await expect(async () => {
+        const shown = await page
+          .locator('.sc-result')
+          .evaluate((el) =>
+            [...el.querySelectorAll<HTMLElement>('.result-value, textarea, output')].some((x) =>
+              ((x as HTMLTextAreaElement).value ?? x.textContent ?? '').replace('—', '').trim(),
+            ),
+          );
+        expect(shown).toBe(true);
+      }).toPass();
       for (const width of WIDTHS) {
         await page.setViewportSize({ width, height: 900 });
         const problems = await page.evaluate(() => {

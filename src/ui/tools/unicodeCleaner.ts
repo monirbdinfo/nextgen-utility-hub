@@ -21,6 +21,7 @@ import {
   wireForm,
   type ToolView,
 } from './kit';
+import { showcase } from './showcase';
 
 const S = defineStrings({
   en: {
@@ -91,6 +92,36 @@ const S = defineStrings({
     n2: 'Bangla letters, vowel signs (কার), ফলা, যুক্তাক্ষর, hasanta, nukta, chandrabindu and punctuation are never removed. Only the characters listed in each option are affected.',
     n3: 'Characters are counted as Unicode code points: a conjunct such as ক্ষ counts as 3 and 👍🏽 as 2.',
     n4: 'Your text is processed only in this browser tab. It is not uploaded, stored or logged.',
+    formTitle: 'Your text',
+    formIntro:
+      'Paste your text and choose what to tidy. Bangla conjuncts and ya-phala stay intact.',
+    resultTitle: 'Result',
+    f1Title: 'Hidden characters',
+    f1: 'Zero-width spaces, stray control characters and odd spaces are found and removed.',
+    f2Title: 'Bangla-safe',
+    f2: 'Joiners needed by Bangla (র‍্য, conjuncts) are kept.',
+    f3Title: 'Honest report',
+    f3: 'See what was found and what was changed, line by line.',
+    f4Title: 'Private',
+    f4: 'Text is cleaned in your browser and never sent anywhere.',
+    use1: 'Text copied from PDFs, Word or websites',
+    use2: 'Posts and captions with odd spacing',
+    use3: 'Data for spreadsheets and databases',
+    use4: 'Finding why two words that look the same do not match',
+    examplesIntro: 'Each example fills in messy text and cleans it.',
+    ex1: 'Extra spaces',
+    ex1Sub: 'Several spaces between words',
+    ex2: 'Too many blank lines',
+    ex2Sub: 'Paragraphs far apart',
+    ex3: 'Hidden characters',
+    ex3Sub: 'Zero-width and no-break spaces',
+    ex4: 'Copied from a PDF',
+    ex4Sub: 'Spaces at line ends',
+    howTitle: 'How is this calculated?',
+    usesTitle: 'Common uses',
+    examplesTitle: 'Try an example',
+    relatedTitle: 'Related tools',
+    relatedIntro: 'More tools in the Bangla Number & Text Toolkit.',
   },
   bn: {
     input: 'যে লেখা পরিষ্কার করবেন',
@@ -160,6 +191,35 @@ const S = defineStrings({
     n2: 'বাংলা বর্ণ, কার, ফলা, যুক্তাক্ষর, হসন্ত, নুক্তা, চন্দ্রবিন্দু ও যতিচিহ্ন কখনো মোছা হয় না। প্রতিটি অপশনে উল্লেখ করা অক্ষরগুলোই শুধু প্রভাবিত হয়।',
     n3: 'অক্ষর গোনা হয় ইউনিকোড কোড পয়েন্ট হিসেবে: ক্ষ-এর মতো যুক্তাক্ষর ৩টি এবং 👍🏽 ২টি।',
     n4: 'আপনার লেখা শুধু এই ব্রাউজার ট্যাবে প্রসেস হয়। এটি আপলোড, সংরক্ষণ বা লগ করা হয় না।',
+    formTitle: 'আপনার লেখা',
+    formIntro: 'লেখা পেস্ট করে কী ঠিক করবেন তা বাছাই করুন। বাংলা যুক্তাক্ষর ও য-ফলা অক্ষত থাকে।',
+    resultTitle: 'ফলাফল',
+    f1Title: 'লুকানো অক্ষর',
+    f1: 'জিরো-উইডথ স্পেস, অপ্রয়োজনীয় কন্ট্রোল অক্ষর ও অদ্ভুত স্পেস খুঁজে সরানো হয়।',
+    f2Title: 'বাংলার জন্য নিরাপদ',
+    f2: 'বাংলায় প্রয়োজনীয় জয়নার (র‍্য, যুক্তাক্ষর) রাখা হয়।',
+    f3Title: 'স্পষ্ট প্রতিবেদন',
+    f3: 'কী পাওয়া গেছে আর কী বদলেছে তা দেখুন।',
+    f4Title: 'গোপনীয়',
+    f4: 'লেখা ব্রাউজারেই পরিষ্কার হয়, কোথাও পাঠানো হয় না।',
+    use1: 'PDF, Word বা ওয়েবসাইট থেকে কপি করা লেখা',
+    use2: 'অদ্ভুত স্পেসওয়ালা পোস্ট ও ক্যাপশন',
+    use3: 'স্প্রেডশিট ও ডেটাবেসের ডেটা',
+    use4: 'দেখতে এক রকম দুটি শব্দ কেন মেলে না তা খোঁজা',
+    examplesIntro: 'প্রতিটি উদাহরণ এলোমেলো লেখা বসিয়ে পরিষ্কার করে।',
+    ex1: 'বাড়তি স্পেস',
+    ex1Sub: 'শব্দের মাঝে কয়েকটি স্পেস',
+    ex2: 'অনেক ফাঁকা লাইন',
+    ex2Sub: 'অনুচ্ছেদ অনেক দূরে দূরে',
+    ex3: 'লুকানো অক্ষর',
+    ex3Sub: 'জিরো-উইডথ ও নো-ব্রেক স্পেস',
+    ex4: 'PDF থেকে কপি',
+    ex4Sub: 'লাইনের শেষে স্পেস',
+    howTitle: 'কীভাবে হিসাব করা হয়?',
+    usesTitle: 'যে কাজে লাগে',
+    examplesTitle: 'একটি উদাহরণ দেখুন',
+    relatedTitle: 'সম্পর্কিত টুল',
+    relatedIntro: 'বাংলা সংখ্যা ও টেক্সট টুলকিটের আরও টুল।',
   },
 });
 
@@ -430,11 +490,56 @@ export const unicodeCleaner: ToolView = (ctx) => {
   );
 
   updateCount();
-  return h(
+  const layout = h(
     'div',
     { class: 'tool-layout tool-layout-stacked' },
     form,
     panel.el,
     notes(ctx, [L('n1'), L('n2'), L('n3'), L('n4')]),
   );
+  return showcase(ctx, layout, {
+    id: 'unicode-cleaner',
+    category: 'bangla',
+    form: { icon: 'sparkle', title: L('formTitle'), intro: L('formIntro') },
+    result: { icon: 'check', title: L('resultTitle') },
+    features: [
+      ['eye-off', 'rose', L('f1Title'), L('f1')],
+      ['bangla', 'violet', L('f2Title'), L('f2')],
+      ['list-check', 'blue', L('f3Title'), L('f3')],
+      ['lock', 'green', L('f4Title'), L('f4')],
+    ],
+    how: { title: L('howTitle') },
+    uses: { title: L('usesTitle'), items: [L('use1'), L('use2'), L('use3'), L('use4')] },
+    examples: {
+      title: L('examplesTitle'),
+      intro: L('examplesIntro'),
+      items: [
+        {
+          badge: '␣',
+          title: L('ex1'),
+          sub: L('ex1Sub'),
+          values: { 'clean-input': 'আমার    সোনার   বাংলা,   আমি   তোমায়  ভালোবাসি।' },
+        },
+        {
+          badge: '↵',
+          title: L('ex2'),
+          sub: L('ex2Sub'),
+          values: { 'clean-input': 'প্রথম অনুচ্ছেদ।\n\n\n\n\nদ্বিতীয় অনুচ্ছেদ।' },
+        },
+        {
+          badge: '👻',
+          title: L('ex3'),
+          sub: L('ex3Sub'),
+          values: { 'clean-input': 'Pass\u200bword\u00a0and নাম\u200b ঠিকানা' },
+        },
+        {
+          badge: '📄',
+          title: L('ex4'),
+          sub: L('ex4Sub'),
+          values: { 'clean-input': 'Line one   \nLine two  \nLine three   ' },
+        },
+      ],
+    },
+    related: { title: L('relatedTitle'), intro: L('relatedIntro') },
+  });
 };

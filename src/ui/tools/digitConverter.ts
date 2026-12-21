@@ -3,6 +3,7 @@ import { defineStrings } from '../../i18n';
 import { h } from '../../lib/dom';
 import { icon } from '../icons';
 import { bindMemo, copyText, field, notes, type ToolView } from './kit';
+import { showcase } from './showcase';
 
 const S = defineStrings({
   en: {
@@ -18,6 +19,35 @@ const S = defineStrings({
     swap: 'Use output as input',
     n1: 'Only the ten digits are replaced: ০১২৩৪৫৬৭৮৯ ⇄ 0123456789. Everything else, including Bangla letters, punctuation, line breaks and other scripts, is kept as is.',
     n2: 'The conversion happens as you type, entirely in your browser.',
+    formTitle: 'Your text',
+    formIntro: 'Paste any text and choose which digits you want. Only the digits change.',
+    resultTitle: 'Result',
+    f1Title: 'Digits only',
+    f1: 'Letters, punctuation and spacing stay exactly as they are.',
+    f2Title: 'Both directions',
+    f2: '০–৯ to 0–9 or 0–9 to ০–৯, and swap with one click.',
+    f3Title: 'Live',
+    f3: 'The output updates as you type or paste.',
+    f4Title: 'Private',
+    f4: 'Your text never leaves the browser.',
+    use1: 'Phone numbers and NID numbers for online forms',
+    use2: 'Prices and amounts in Bangla posts and notices',
+    use3: 'Dates and roll numbers in documents',
+    use4: 'Cleaning up mixed digits before searching',
+    examplesIntro: 'Each example fills in some text and the direction.',
+    ex1: 'Phone number',
+    ex1Sub: '+৮৮০ ১৭১২-৩৪৫৬৭৮ → English',
+    ex2: 'A price notice',
+    ex2Sub: 'Rice Tk 75/kg → Bangla',
+    ex3: 'A date',
+    ex3Sub: '১৬/১২/১৯৭১ → English',
+    ex4: 'Exam result',
+    ex4Sub: 'Roll 102345, GPA 5.00 → Bangla',
+    howTitle: 'How is this calculated?',
+    usesTitle: 'Common uses',
+    examplesTitle: 'Try an example',
+    relatedTitle: 'Related tools',
+    relatedIntro: 'More tools in the Bangla Number & Text Toolkit.',
   },
   bn: {
     input: 'লেখা বা সংখ্যা',
@@ -32,6 +62,35 @@ const S = defineStrings({
     swap: 'ফলাফলকে ইনপুট হিসেবে ব্যবহার করুন',
     n1: 'শুধু দশটি অঙ্ক বদলানো হয়: ০১২৩৪৫৬৭৮৯ ⇄ 0123456789। বাংলা অক্ষর, যতিচিহ্ন, লাইন ব্রেক ও অন্যান্য লিপি অপরিবর্তিত থাকে।',
     n2: 'লেখার সঙ্গে সঙ্গেই রূপান্তর হয়, সম্পূর্ণ আপনার ব্রাউজারে।',
+    formTitle: 'আপনার লেখা',
+    formIntro: 'যেকোনো লেখা পেস্ট করে কোন অঙ্ক চান তা বাছাই করুন। শুধু অঙ্ক বদলাবে।',
+    resultTitle: 'ফলাফল',
+    f1Title: 'শুধু অঙ্ক',
+    f1: 'অক্ষর, যতিচিহ্ন ও ফাঁকা জায়গা হুবহু থাকে।',
+    f2Title: 'দুই দিকেই',
+    f2: '০–৯ থেকে 0–9, বা 0–9 থেকে ০–৯; এক ক্লিকে অদলবদল।',
+    f3Title: 'সঙ্গে সঙ্গে',
+    f3: 'লেখা বা পেস্ট করার সঙ্গে সঙ্গে ফল দেখায়।',
+    f4Title: 'গোপনীয়',
+    f4: 'আপনার লেখা ব্রাউজারের বাইরে যায় না।',
+    use1: 'অনলাইন ফর্মে ফোন ও এনআইডি নম্বর',
+    use2: 'বাংলা পোস্ট ও নোটিশে দাম ও অঙ্ক',
+    use3: 'ডকুমেন্টে তারিখ ও রোল নম্বর',
+    use4: 'সার্চের আগে মিশ্র অঙ্ক ঠিক করা',
+    examplesIntro: 'প্রতিটি উদাহরণ লেখা ও দিক বসিয়ে দেয়।',
+    ex1: 'ফোন নম্বর',
+    ex1Sub: '+৮৮০ ১৭১২-৩৪৫৬৭৮ → ইংরেজি',
+    ex2: 'দামের নোটিশ',
+    ex2Sub: 'Rice Tk 75/kg → বাংলা',
+    ex3: 'একটি তারিখ',
+    ex3Sub: '১৬/১২/১৯৭১ → ইংরেজি',
+    ex4: 'পরীক্ষার ফল',
+    ex4Sub: 'Roll 102345, GPA 5.00 → বাংলা',
+    howTitle: 'কীভাবে হিসাব করা হয়?',
+    usesTitle: 'যে কাজে লাগে',
+    examplesTitle: 'একটি উদাহরণ দেখুন',
+    relatedTitle: 'সম্পর্কিত টুল',
+    relatedIntro: 'বাংলা সংখ্যা ও টেক্সট টুলকিটের আরও টুল।',
   },
 });
 
@@ -124,7 +183,7 @@ export const digitConverter: ToolView = (ctx) => {
   });
 
   update();
-  return h(
+  const layout = h(
     'div',
     { class: 'tool-layout' },
     h('div', { class: 'tool-form' }, input.el, group),
@@ -138,4 +197,49 @@ export const digitConverter: ToolView = (ctx) => {
     ),
     notes(ctx, [L('n1'), L('n2')]),
   );
+  return showcase(ctx, layout, {
+    id: 'digit-converter',
+    category: 'bangla',
+    form: { icon: 'hash', title: L('formTitle'), intro: L('formIntro') },
+    result: { icon: 'swap', title: L('resultTitle') },
+    features: [
+      ['hash', 'violet', L('f1Title'), L('f1')],
+      ['swap', 'blue', L('f2Title'), L('f2')],
+      ['bolt', 'amber', L('f3Title'), L('f3')],
+      ['lock', 'green', L('f4Title'), L('f4')],
+    ],
+    how: { title: L('howTitle') },
+    uses: { title: L('usesTitle'), items: [L('use1'), L('use2'), L('use3'), L('use4')] },
+    examples: {
+      title: L('examplesTitle'),
+      intro: L('examplesIntro'),
+      items: [
+        {
+          badge: '📱',
+          title: L('ex1'),
+          sub: L('ex1Sub'),
+          values: { 'digits-dir-en': '1', 'digits-input': '+৮৮০ ১৭১২-৩৪৫৬৭৮' },
+        },
+        {
+          badge: '🏷️',
+          title: L('ex2'),
+          sub: L('ex2Sub'),
+          values: { 'digits-dir-bn': '1', 'digits-input': 'Rice Tk 75/kg, Oil Tk 190/L' },
+        },
+        {
+          badge: '📅',
+          title: L('ex3'),
+          sub: L('ex3Sub'),
+          values: { 'digits-dir-en': '1', 'digits-input': '১৬/১২/১৯৭১' },
+        },
+        {
+          badge: '🎓',
+          title: L('ex4'),
+          sub: L('ex4Sub'),
+          values: { 'digits-dir-bn': '1', 'digits-input': 'Roll 102345, GPA 5.00' },
+        },
+      ],
+    },
+    related: { title: L('relatedTitle'), intro: L('relatedIntro') },
+  });
 };

@@ -678,6 +678,26 @@ Calculator. No new mockups: the existing redesigned pages are the reference.
   result tile, a "1 m = 0.001 km" rate line and a swap button. Fixed: the Unit Converter
   started on mm → cm instead of m → km, and its description promised area units it does not
   have.
-- Tests: `tests/generalRedesign.test.ts`; `e2e/general-redesign.spec.ts` checks every page at
+- Tests: `tests/generalRedesign.test.ts`; `e2e/redesign-layout.spec.ts` checks every page at
   1,440, 1,024, 768, 390 and 320 px in English and Bangla (no horizontal scroll, nothing
   sticking out of a card) after an example has filled in a result.
+
+## Page redesign: Bangla Number & Text Toolkit
+
+Bangla ⇄ English Digits, Taka in Words, Date Text Formatter, Unicode Text Cleaner and the
+Bijoy ⇄ Unicode Converter use the shared `showcase()` layout (Number to Words was redesigned
+earlier). The calculators are unchanged.
+
+- **Header illustrations** (`src/ui/art/banglaHeroes.ts`): digit cards, a cheque, a calendar
+  with date chips, before/after text cards and a Bijoy → Unicode pair. The cheque words, the
+  dates (16 December 1971) and the Unicode sample are produced by the real converters, so a
+  picture never shows a wrong spelling.
+- **Bangla toolkit look:** purple input-card icon and headline tile, as on Number to Words.
+  The Unicode Cleaner keeps its input and result stacked at every width (long text).
+- **Examples:** four per page. `showcase()` examples can now tick radio buttons, so the Digit
+  and Bijoy examples also set the direction.
+- Tests: `tests/banglaRedesign.test.ts`; `e2e/redesign-layout.spec.ts` now covers both
+  toolkits (10 pages × 5 widths × 2 languages).
+- Card headings must not repeat a control's name (a card called "Cleaned text" around a text
+  box called "Cleaned text" gives screen readers two things with one name);
+  `tests/redesignNames.test.ts` checks this on every redesigned page in both languages.
