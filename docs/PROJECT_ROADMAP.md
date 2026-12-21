@@ -656,3 +656,28 @@ spilling out of a card, the longest supported number fitting its card).
 - Playwright blocks service workers by default (`playwright.config.ts`), because a worker would
   answer requests before `page.route()` mocks; `e2e/seo-pwa.spec.ts` allows it for the offline
   test. The "nothing logged" checks ignore Playwright's own "registration blocked" warning.
+
+## Page redesign: General Utilities
+
+The five remaining General Utilities pages (Date Difference, Loan EMI, Bandwidth & Data
+Usage, Unit Converter, Land Measurement Converter) follow the illustrated style of the Age
+Calculator. No new mockups: the existing redesigned pages are the reference.
+
+- **Shared layout, not copies:** `src/ui/tools/showcase.ts` rearranges a view that is built
+  the usual way (`.tool-layout` with `.tool-form`, `section.result` and the notes disclosure)
+  into titled input and result cards, four feature cards, "How is this calculated?" (made from
+  the tool's notes), common uses, examples and related tools. Result rows show as coloured
+  tiles with the headline answer on the brand gradient. CSS uses the `sc-` prefix and container
+  queries. The calculators, field ids and error wiring are unchanged, so the remaining toolkits
+  can be redesigned with a spec per page instead of ~1,000 lines of page CSS each.
+- **Header illustrations:** `src/ui/art/svg.ts` (helpers) and `src/ui/art/generalHeroes.ts`;
+  `src/ui/art/index.ts` maps tool ids to illustrations for `toolPage.ts`.
+- **Examples:** each page has four examples that fill the form and calculate.
+- **Restructured views:** Bandwidth & Data Usage now has one input card (download and usage
+  sections) and a result card with two tiles, in Bangla units in Bangla. Unit Converter has a
+  result tile, a "1 m = 0.001 km" rate line and a swap button. Fixed: the Unit Converter
+  started on mm → cm instead of m → km, and its description promised area units it does not
+  have.
+- Tests: `tests/generalRedesign.test.ts`; `e2e/general-redesign.spec.ts` checks every page at
+  1,440, 1,024, 768, 390 and 320 px in English and Bangla (no horizontal scroll, nothing
+  sticking out of a card) after an example has filled in a result.

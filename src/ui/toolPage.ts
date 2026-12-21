@@ -1,13 +1,8 @@
 import { h } from '../lib/dom';
 import { isFavorite, toggleFavorite } from '../lib/userTools';
 import { getCategory, toolsByCategory, type Tool } from '../registry';
-import { fromLocalDate } from '../calc/dates';
 import { toHref } from '../router/router';
-import { ageHeroArt } from './art/ageHero';
-import { compressHeroArt } from './art/compressHero';
-import { numberHeroArt } from './art/numberHero';
-import { photoHeroArt } from './art/photoHero';
-import { qrHeroArt } from './art/qrHero';
+import { HERO_ART } from './art';
 import { statusKey, type AppContext } from './context';
 import { icon } from './icons';
 import { TOOL_ICONS } from './toolkits';
@@ -63,18 +58,7 @@ export function createToolPage(ctx: AppContext, tool: Tool, store: ToolStore): H
   // A view that shows its own related tools (data-own-related) replaces the generic list.
   const ownRelated = body?.dataset.ownRelated === 'true';
   // Tool-specific header illustration (decorative).
-  const art =
-    tool.id === 'age-calculator'
-      ? ageHeroArt(lang, fromLocalDate(new Date()))
-      : tool.id === 'number-to-words-bn'
-        ? numberHeroArt(lang)
-        : tool.id === 'job-photo-resizer'
-          ? photoHeroArt(lang)
-          : tool.id === 'qr-code-generator'
-            ? qrHeroArt(lang)
-            : tool.id === 'image-compressor'
-              ? compressHeroArt(lang)
-              : null;
+  const art = HERO_ART[tool.id]?.(lang) ?? null;
 
   return h(
     'section',
