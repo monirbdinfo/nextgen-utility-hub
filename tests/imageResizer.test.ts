@@ -398,6 +398,7 @@ describe('Image Resizer view', () => {
     );
     expect($(root, '#resize-width').value).toBe('2000');
     expect(pipeline.decodeImage).toHaveBeenCalledTimes(2); // same File re-opened, nothing persisted
-    expect(Object.keys(localStorage)).toEqual(['nguh.lang']);
+    // Only preferences and the recently used tool's id are stored, never what was entered.
+    expect(Object.keys(localStorage).sort()).toEqual(['nguh.lang', 'nguh.recent']);
   });
 });

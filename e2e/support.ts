@@ -2,9 +2,18 @@
  * Helpers shared by the cross-browser and EXIF specs. They inspect the real downloaded
  * file (type, magic bytes, EXIF presence, decoded size and pixels), not the UI text.
  */
-import { expect, type Locator, type Page } from '@playwright/test';
+import { expect, type ConsoleMessage, type Locator, type Page } from '@playwright/test';
 
 export const FIX = 'e2e/fixtures/';
+
+/**
+ * Playwright's own warning when it blocks the site's service worker (playwright.config.ts sets
+ * `serviceWorkers: 'block'`). It comes from the test harness, not from the site, so the
+ * "nothing is logged" checks skip it.
+ */
+export function isHarnessMessage(m: ConsoleMessage): boolean {
+  return m.text() === 'Service Worker registration blocked by Playwright';
+}
 
 /**
  * Uncaught errors, console errors, failed responses and off-origin requests. Console

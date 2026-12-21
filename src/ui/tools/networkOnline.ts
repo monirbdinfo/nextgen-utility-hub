@@ -16,6 +16,7 @@ import {
 } from '../../calc/netDiag';
 import { defineStrings } from '../../i18n';
 import { h } from '../../lib/dom';
+import { appBaseUrl } from '../../router/router';
 import { NetFailure, request, type NetError } from '../../lib/net';
 import {
   bindMemo,
@@ -651,7 +652,7 @@ interface LatencySession {
 
 /** Same-origin file shipped in public/; a unique query string defeats every cache. */
 export const probeUrl = (n: number): string =>
-  new URL(`latency-probe.txt?n=${Date.now().toString(36)}-${n}`, document.baseURI).toString();
+  new URL(`latency-probe.txt?n=${Date.now().toString(36)}-${n}`, appBaseUrl()).toString();
 
 async function probe(n: number, signal: AbortSignal): Promise<number | null> {
   const start = performance.now();

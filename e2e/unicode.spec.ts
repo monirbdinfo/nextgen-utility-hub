@@ -1,3 +1,4 @@
+import { isHarnessMessage } from './support';
 import { expect, test, type Page } from '@playwright/test';
 import { SUBPATH, SUBPATH_PORT } from '../playwright.config';
 
@@ -15,7 +16,7 @@ const CLEAN = `Hello world\n\n${BN} ${RAPHALA}`;
 /** Every console message (any level), uncaught error, failed or off-origin request. */
 function watch(page: Page, origin: string): { console: string[]; problems: string[] } {
   const log = { console: [] as string[], problems: [] as string[] };
-  page.on('console', (m) => log.console.push(`${m.type()}: ${m.text()}`));
+  page.on('console', (m) => isHarnessMessage(m) || log.console.push(`${m.type()}: ${m.text()}`));
   page.on('pageerror', (e) => log.problems.push(`pageerror: ${e.message}`));
   page.on('request', (r) => {
     const url = new URL(r.url());
@@ -75,7 +76,7 @@ test('is found through search and the toolkit page', async ({ page }) => {
   await expect(page.getByRole('option')).toHaveCount(1);
   await page.keyboard.press('ArrowDown');
   await page.keyboard.press('Enter');
-  await expect(page).toHaveURL(/#\/tool\/unicode-cleaner$/);
+  await expect(page).toHaveURL(/\/tool\/unicode-cleaner\/$/);
   await expect(page.locator('#tool-title')).toBeFocused();
 
   await page.goto('/#/category/bangla');

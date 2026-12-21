@@ -105,7 +105,8 @@ describe('search combobox', () => {
     key(input, 'ArrowDown');
     key(input, 'Enter');
     window.dispatchEvent(new HashChangeEvent('hashchange'));
-    expect(location.hash).toBe('#/tool/taka-in-words');
+    expect(location.pathname).toBe('/tool/taka-in-words/');
+    expect(location.hash).toBe('');
     expect(root.querySelector('h1')?.textContent).toBe('Taka in Words');
     expect(document.activeElement?.id).toBe('tool-title');
   });
@@ -195,7 +196,7 @@ describe('home layout', () => {
   it('shows the logo, brand, hero features and featured tools', () => {
     const root = setup();
     const brand = root.querySelector('.brand') as HTMLAnchorElement;
-    expect(brand.getAttribute('href')).toBe('#/');
+    expect(brand.getAttribute('href')).toBe('/');
     expect(brand.querySelector('.brand-name')?.textContent).toBe('NextGen Tech BD');
     expect(brand.querySelector('.brand-sub')?.textContent).toBe('Utility Hub');
     expect(brand.getAttribute('aria-label')).toContain('NextGen Tech BD');
@@ -215,7 +216,7 @@ describe('home layout', () => {
     expect(featured.length).toBe(8);
     for (const card of featured) {
       expect(card.querySelector('.pill')?.textContent).toBe('Available');
-      expect(card.querySelector('a.tool-link')?.getAttribute('href')).toMatch(/^#\/tool\//);
+      expect(card.querySelector('a.tool-link')?.getAttribute('href')).toMatch(/^\/tool\//);
     }
     // One search box: in the hero on the home view, none in the header.
     expect(root.querySelectorAll('#search')).toHaveLength(1);
@@ -240,7 +241,7 @@ describe('home layout', () => {
 
   it('marks Home as the current page only on the home route', () => {
     const root = setup();
-    const home = () => root.querySelector('.nav a[href="#/"]') as HTMLAnchorElement;
+    const home = () => root.querySelector('.nav a[href="/"]') as HTMLAnchorElement;
     expect(home().getAttribute('aria-current')).toBe('page');
     history.replaceState(null, '', '/#/category/general');
     window.dispatchEvent(new HashChangeEvent('hashchange'));
@@ -273,5 +274,38 @@ describe('mobile menu', () => {
     expect(root.querySelector('#site-nav')?.classList.contains('open')).toBe(false);
     expect(btn.getAttribute('aria-expanded')).toBe('false');
     expect(document.activeElement).toBe(btn);
+  });
+});
+
+describe('clean URLs', () => {
+  it('rewrites an old #/tool link to the clean path', () => {
+    const root = setup('#/tool/emi-calculator');
+    expect(location.pathname).toBe('/tool/emi-calculator/');
+    expect(location.hash).toBe('');
+    expect(root.querySelector('h1')?.textContent).toBe('Loan EMI Calculator');
+  });
+
+  it('opens a tool from its path and follows internal links without reloading', () => {
+    history.replaceState(null, '', '/tool/age-calculator/');
+    document.body.innerHTML = '<div id="app"></div>';
+    const root = document.getElementById('app') as HTMLElement;
+    dispose = mountApp(root);
+    expect(root.querySelector('h1')?.textContent).toBe('Age Calculator');
+    const link = root.querySelector('.breadcrumb a[href="/category/general/"]') as HTMLElement;
+    const click = new MouseEvent('click', { bubbles: true, cancelable: true, button: 0 });
+    link.dispatchEvent(click);
+    expect(click.defaultPrevented).toBe(true);
+    expect(location.pathname).toBe('/category/general/');
+    expect(root.querySelector('#category-heading')?.textContent).toBe('General Utilities');
+  });
+
+  it('follows back and forward through popstate', () => {
+    const root = setup();
+    history.pushState(null, '', '/tool/text-counter/');
+    window.dispatchEvent(new PopStateEvent('popstate'));
+    expect(root.querySelector('h1')?.textContent).toBe('Word & Character Counter');
+    history.replaceState(null, '', '/');
+    window.dispatchEvent(new PopStateEvent('popstate'));
+    expect(root.querySelectorAll('.card')).toHaveLength(6);
   });
 });

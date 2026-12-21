@@ -13,7 +13,7 @@ import { defineStrings } from '../../i18n';
 import type { Lang } from '../../registry';
 import { h } from '../../lib/dom';
 import { toolsByCategory } from '../../registry';
-import { toHash } from '../../router/router';
+import { toHref } from '../../router/router';
 import { icon, type UiIcon } from '../icons';
 import { TOOL_ICONS } from '../toolkits';
 import { dateStrings, formatSpan, longDate, readDate, todayISO } from './dateShared';
@@ -629,7 +629,7 @@ export const ageCalculator: ToolView = (ctx) => {
                   {},
                   h(
                     'a',
-                    { href: toHash({ name: 'tool', id: t.id }), class: 'age-related-link' },
+                    { href: toHref({ name: 'tool', id: t.id }), class: 'age-related-link' },
                     h(
                       'span',
                       { class: 'age-related-icon card-icon card-general' },

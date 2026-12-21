@@ -1,8 +1,16 @@
 import { detectLang, t as translate } from '../i18n';
 import { focusAndReveal, h } from '../lib/dom';
 import { readPref, writePref } from '../lib/storage';
+import { recordVisit } from '../lib/userTools';
 import { getCategory, getTool, type Lang } from '../registry';
-import { parseHash, toHash, type Route } from '../router/router';
+import {
+  currentRoute,
+  parseHash,
+  parsePath,
+  routePath,
+  toHref,
+  type Route,
+} from '../router/router';
 import type { AppContext, AppState, Theme } from './context';
 import { createHeader, type HeaderHandle } from './header';
 import { icon, type UiIcon } from './icons';
@@ -29,7 +37,7 @@ export function mountApp(root: HTMLElement): () => void {
   const state: AppState = {
     lang: detectLang(readPref(LANG_KEY), navigator.language),
     theme: initialTheme(),
-    route: parseHash(location.hash) ?? { name: 'home' },
+    route: currentRoute().route,
     query: '',
   };
 
@@ -63,9 +71,9 @@ export function mountApp(root: HTMLElement): () => void {
     t: (key, vars) => translate(state.lang, key, vars),
     navigate(route, focusId) {
       pendingFocus = focusId ?? null;
-      const hash = toHash(route);
-      if (location.hash === hash) onRouteChange();
-      else location.hash = hash;
+      const href = toHref(route);
+      if (location.pathname !== href || location.hash) history.pushState(null, '', href);
+      onRouteChange();
     },
     setLang(lang: Lang) {
       if (lang === state.lang) return;
@@ -228,12 +236,13 @@ export function mountApp(root: HTMLElement): () => void {
       let session = toolSession.get(tool.id);
       if (!session) toolSession.set(tool.id, (session = new Map()));
       const onCleanup = (fn: () => void): void => void cleanups.push(fn);
+      recordVisit(tool.id);
       main.replaceChildren(createToolPage(ctx, tool, { memo, session, onCleanup }));
       return;
     }
     header?.setSearch(null);
     toolkits = createToolkits(ctx);
-    main.replaceChildren(hero(search.el), toolkits.el, toolkits.featured, about());
+    main.replaceChildren(hero(search.el), toolkits.mine, toolkits.el, toolkits.featured, about());
   }
 
   function renderShell(): void {
@@ -278,10 +287,15 @@ export function mountApp(root: HTMLElement): () => void {
   }
 
   function onRouteChange(initial = false): void {
-    const next = parseHash(location.hash);
-    if (!next) return; // plain in-page anchor, not a route
+    if (location.hash && !location.hash.startsWith('#/') && parseHash(location.hash) === null)
+      return; // plain in-page anchor, not a route
+    const { route: next, legacy } = currentRoute();
+    // An old `#/tool/<id>` link: show the clean path instead, without a new history entry.
+    if (legacy) history.replaceState(null, '', toHref(next));
     const prev: Route = state.route;
-    const changed = toHash(next) !== toHash(prev);
+    const changed = routePath(next) !== routePath(prev);
+    // Same route again (a stray hashchange or popstate): keep the view and the focus as they are.
+    if (!changed && !initial && !pendingFocus && main?.hasChildNodes()) return;
     state.route = next;
     sidebar?.setRoute(next);
     // Leaving a tool drops its in-memory objects (picked files, results).
@@ -320,15 +334,21 @@ export function mountApp(root: HTMLElement): () => void {
   // touching the hash, so the current route is preserved in the URL.
   const onClick = (e: MouseEvent): void => {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
-    const link = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[href^="#"]');
-    if (!link || !root.contains(link)) return;
+    const link = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[href]');
+    if (!link || !root.contains(link) || link.target || link.hasAttribute('download')) return;
     const href = link.getAttribute('href') ?? '';
-    if (href === '#/' && link.classList.contains('brand')) {
+    if (!href.startsWith('#')) {
+      // A link to one of the app's own routes: change the view without reloading the page.
+      const url = new URL(link.href, location.href);
+      if (url.origin !== location.origin || url.hash) return;
+      const route = parsePath(url.pathname);
+      if (!route || toHref(route) !== url.pathname) return;
       e.preventDefault();
-      ctx.navigate({ name: 'home' }, 'main');
+      const toHome = route.name === 'home';
+      ctx.navigate(route, toHome && link.classList.contains('brand') ? 'main' : undefined);
       return;
     }
-    if (href.startsWith('#/')) return; // real route: let the hash change
+    if (href.startsWith('#/')) return; // legacy route: the hashchange listener handles it
     const id = href.slice(1);
     const target = focusableFor(id);
     e.preventDefault();
@@ -355,10 +375,12 @@ export function mountApp(root: HTMLElement): () => void {
   };
 
   const onHashChange = (): void => onRouteChange();
+  const onPopState = (): void => onRouteChange();
 
   renderShell();
   onRouteChange(true);
   window.addEventListener('hashchange', onHashChange);
+  window.addEventListener('popstate', onPopState);
   root.addEventListener('click', onClick);
   document.addEventListener('keydown', onKeydown);
 
@@ -367,6 +389,7 @@ export function mountApp(root: HTMLElement): () => void {
     toolSession.clear();
     header?.destroy();
     window.removeEventListener('hashchange', onHashChange);
+    window.removeEventListener('popstate', onPopState);
     root.removeEventListener('click', onClick);
     document.removeEventListener('keydown', onKeydown);
   };

@@ -36,6 +36,9 @@ export default defineConfig({
   use: {
     baseURL: `http://127.0.0.1:${PORT}/`,
     trace: 'retain-on-failure',
+    // The offline service worker would answer requests before page.route() mocks see them.
+    // e2e/seo-pwa.spec.ts turns it back on to test offline use.
+    serviceWorkers: 'block',
   },
   // Chromium runs every spec. Firefox and WebKit run the engine-neutral cross-browser,
   // EXIF orientation, photo resizer, general utility, network, productivity and QR specs.

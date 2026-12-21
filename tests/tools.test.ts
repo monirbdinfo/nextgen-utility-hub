@@ -69,7 +69,7 @@ describe('tool pages', () => {
     const items = [...root.querySelectorAll('.tool')];
     expect(items[0]?.id).toBe('tool-image-compressor');
     expect($<HTMLAnchorElement>(items[0]!, 'a').getAttribute('href')).toBe(
-      '#/tool/image-compressor',
+      '/tool/image-compressor/',
     );
   });
 
@@ -93,7 +93,7 @@ describe('tool pages', () => {
     const root = open('#/tool/emi-calculator');
     $<HTMLAnchorElement>(root, '.nav a[href="#about"]').click();
     window.dispatchEvent(new HashChangeEvent('hashchange'));
-    expect(location.hash).toBe('#/');
+    expect(location.pathname).toBe('/');
     expect(document.activeElement?.id).toBe('about-title');
   });
 });
@@ -467,10 +467,10 @@ describe('number and Taka words', () => {
         a.getAttribute('href'),
       ),
     ).toEqual([
-      '#/tool/digit-converter',
-      '#/tool/taka-in-words',
-      '#/tool/date-formatter',
-      '#/tool/unicode-cleaner',
+      '/tool/digit-converter/',
+      '/tool/taka-in-words/',
+      '/tool/date-formatter/',
+      '/tool/unicode-cleaner/',
     ]);
   });
 
@@ -724,7 +724,8 @@ describe('word and character counter', () => {
     $<HTMLButtonElement>(root, '[aria-label="Switch language to Bangla"]').click();
     expect($<HTMLTextAreaElement>(root, '#count-input').value).toBe('One two.');
     expect(value(root, 'words')).toBe('২');
-    expect(Object.keys(localStorage)).toEqual(['nguh.lang']);
+    // Only preferences and the recently used tool's id are stored, never what was entered.
+    expect(Object.keys(localStorage).sort()).toEqual(['nguh.lang', 'nguh.recent']);
     $<HTMLButtonElement>(root, '#count-reset').click();
     expect($<HTMLTextAreaElement>(root, '#count-input').value).toBe('');
     expect(value(root, 'words')).toBe('০');

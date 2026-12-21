@@ -264,6 +264,7 @@
 }
 
 @media (max-width: 767.98px) {
+  .header-install-label,
   .header-source-label {
     position: absolute;
     width: 1px;
@@ -272,6 +273,7 @@
     clip: rect(0 0 0 0);
   }
 
+  .header-install,
   .header-source {
     width: var(--touch);
     padding: 0;
@@ -6770,4 +6772,60 @@ a.btn {
 
 .ic-page > .tool-notes {
   margin-top: var(--space-5);
+}
+
+/* ---------- Favourite button and "Your tools" ---------- */
+.btn-fav {
+  min-height: 2rem;
+  padding: 0 var(--space-3);
+  font-size: 0.875rem;
+  font-weight: 650;
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+}
+
+.btn-fav:hover {
+  border-color: var(--color-primary);
+}
+
+.btn-fav[aria-pressed='true'] .icon {
+  color: #d97706;
+  fill: currentColor;
+}
+
+.my-tools-subhead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.my-tools-sub {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-6);
+  font-size: 1.05rem;
+  font-weight: 750;
+}
+
+.my-tools-sub .icon {
+  color: var(--color-muted);
+}
+
+.my-tools-clear {
+  margin-top: var(--space-6);
+}
+
+.my-tools .related-link .tool-icon {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+.my-tools .related-link .tool-icon .icon {
+  width: 16px;
+  height: 16px;
 }

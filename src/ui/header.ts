@@ -1,4 +1,6 @@
 import { h } from '../lib/dom';
+import { canInstall, onInstallChange, promptInstall } from '../lib/pwa';
+import { toHref } from '../router/router';
 import { icon } from './icons';
 import { REPO_URL, type AppContext } from './context';
 import { logoImage } from './logo';
@@ -84,6 +86,25 @@ export function createHeader(ctx: AppContext, nav: HTMLElement): HeaderHandle {
     syncTheme();
   });
 
+  // Shown only while the browser offers to install the site as an app (see lib/pwa.ts).
+  const installBtn = h(
+    'button',
+    {
+      id: 'install-btn',
+      class: 'btn btn-ghost header-install',
+      type: 'button',
+      'aria-label': t('installAppLabel'),
+    },
+    icon('download', 18),
+    h('span', { class: 'header-install-label' }, t('installApp')),
+  );
+  const syncInstall = (): void => {
+    installBtn.hidden = !canInstall();
+  };
+  syncInstall();
+  installBtn.addEventListener('click', () => void promptInstall());
+  const offInstall = onInstallChange(syncInstall);
+
   const searchSlot = h('div', { class: 'header-search' });
   const el = h(
     'header',
@@ -94,7 +115,7 @@ export function createHeader(ctx: AppContext, nav: HTMLElement): HeaderHandle {
       menuBtn,
       h(
         'a',
-        { class: 'brand', href: '#/', 'aria-label': t('brandHome') },
+        { class: 'brand', href: toHref({ name: 'home' }), 'aria-label': t('brandHome') },
         logoImage('mark', 38, { className: 'brand-mark' }),
         h(
           'span',
@@ -113,6 +134,7 @@ export function createHeader(ctx: AppContext, nav: HTMLElement): HeaderHandle {
           icon('github', 18),
           h('span', { class: 'header-source-label' }, t('navSource')),
         ),
+        installBtn,
         langBtn,
         themeBtn,
       ),
@@ -126,6 +148,7 @@ export function createHeader(ctx: AppContext, nav: HTMLElement): HeaderHandle {
       el.classList.toggle('has-search', !!search);
     },
     destroy() {
+      offInstall();
       document.removeEventListener('keydown', onKeydown);
       document.removeEventListener('pointerdown', onPointerDown);
       mq?.removeEventListener?.('change', onMq);

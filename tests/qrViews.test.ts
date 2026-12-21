@@ -264,7 +264,7 @@ describe('QR Code Generator', () => {
     const links = [...root.querySelectorAll<HTMLAnchorElement>('.qg-related a')].map((a) =>
       a.getAttribute('href'),
     );
-    expect(links).toEqual(['#/tool/qr-scanner', '#/tool/wifi-qr-scanner']);
+    expect(links).toEqual(['/tool/qr-scanner/', '/tool/wifi-qr-scanner/']);
     expect(root.querySelector('.related')).toBeNull();
   });
 

@@ -1,4 +1,5 @@
 import { h } from '../lib/dom';
+import { clearRecent, getFavorites, getRecent } from '../lib/userTools';
 import {
   categories,
   getCategory,
@@ -8,7 +9,7 @@ import {
   type Category,
   type Tool,
 } from '../registry';
-import { toHash } from '../router/router';
+import { toHref } from '../router/router';
 import { icon, type UiIcon } from './icons';
 import { statusKey, type AppContext } from './context';
 
@@ -16,6 +17,8 @@ export interface ToolkitsHandle {
   el: HTMLElement;
   /** "Featured tools", shown on the home page only. */
   featured: HTMLElement;
+  /** The user's favourite and recently used tools, shown on the home page only when there are any. */
+  mine: HTMLElement;
   /** Re-render for the current route. */
   update(): void;
   /** Element that should receive focus after navigating to the current route. */
@@ -122,10 +125,86 @@ export function createToolkits(ctx: AppContext): ToolkitsHandle {
     ),
   );
 
+  const mine = h('section', {
+    id: 'my-tools',
+    class: 'section my-tools',
+    'aria-labelledby': 'my-tools-title',
+  });
+
+  /** Favourites and recently used tools, read fresh from this browser's storage. */
+  function renderMine(): void {
+    const favs = getFavorites();
+    const recent = getRecent().filter((id) => !favs.includes(id));
+    mine.hidden = state.route.name !== 'home' || (!favs.length && !recent.length);
+    if (mine.hidden) {
+      mine.replaceChildren();
+      return;
+    }
+    const list = (ids: string[], cls: string): HTMLElement =>
+      h(
+        'ul',
+        { class: `related-list ${cls}`, role: 'list' },
+        ...ids
+          .map((id) => getTool(id))
+          .filter((x): x is Tool => !!x)
+          .map((tool) =>
+            h(
+              'li',
+              {},
+              h(
+                'a',
+                { href: toHref({ name: 'tool', id: tool.id }), class: 'related-link' },
+                toolIcon(tool),
+                tool.name[state.lang],
+              ),
+            ),
+          ),
+      );
+    const clearBtn = h(
+      'button',
+      { type: 'button', class: 'btn btn-ghost my-tools-clear' },
+      t('recentClear'),
+    );
+    clearBtn.addEventListener('click', () => {
+      clearRecent();
+      renderMine();
+      (mine.querySelector('h2') as HTMLElement | null)?.focus();
+    });
+    mine.replaceChildren(
+      h(
+        'div',
+        { class: 'section-intro' },
+        h(
+          'h2',
+          { id: 'my-tools-title', class: 'section-title', tabindex: '-1' },
+          t('myToolsTitle'),
+        ),
+        h('p', { class: 'section-text' }, t('myToolsText')),
+      ),
+      ...(favs.length
+        ? [
+            h('h3', { class: 'my-tools-sub' }, icon('star', 18), t('favoritesTitle')),
+            list(favs, 'my-favorites'),
+          ]
+        : []),
+      ...(recent.length
+        ? [
+            h(
+              'div',
+              { class: 'my-tools-subhead' },
+              h('h3', { class: 'my-tools-sub' }, icon('clock', 18), t('recentTitle')),
+              clearBtn,
+            ),
+            list(recent, 'my-recent'),
+          ]
+        : []),
+    );
+  }
+
   function card(cat: Category): HTMLElement {
     const link = h(
       'a',
-      { href: toHash({ name: 'category', id: cat.id }), class: 'card-link' },
+      { href: toHref({ name: 'category', id: cat.id }), class: 'card-link' },
       cat.name[state.lang],
     );
     cardLinks.set(cat.id, link);
@@ -174,7 +253,7 @@ export function createToolkits(ctx: AppContext): ToolkitsHandle {
   function nameLink(tool: Tool): HTMLAnchorElement {
     return h(
       'a',
-      { href: toHash({ name: 'tool', id: tool.id }), class: 'tool-link' },
+      { href: toHref({ name: 'tool', id: tool.id }), class: 'tool-link' },
       tool.name[state.lang],
     );
   }
@@ -247,6 +326,7 @@ export function createToolkits(ctx: AppContext): ToolkitsHandle {
       link.closest('.card')?.classList.toggle('card-active', active);
     }
     featured.hidden = route.name !== 'home';
+    renderMine();
 
     if (route.name === 'home') {
       body.replaceChildren();
@@ -275,7 +355,7 @@ export function createToolkits(ctx: AppContext): ToolkitsHandle {
           ),
           h(
             'a',
-            { href: toHash({ name: 'home' }), class: 'back-link' },
+            { href: toHref({ name: 'home' }), class: 'back-link' },
             icon('arrow-left', 16),
             t('backToAll'),
           ),
@@ -297,5 +377,5 @@ export function createToolkits(ctx: AppContext): ToolkitsHandle {
   }
 
   update();
-  return { el, featured, update, heading, chipNav };
+  return { el, featured, mine, update, heading, chipNav };
 }
