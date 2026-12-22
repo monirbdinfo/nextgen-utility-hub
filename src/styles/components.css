@@ -7038,9 +7038,13 @@ a.btn {
 }
 
 @container scform (max-width: 379px) {
+  /* Each button gets its own row; a long label (e.g. "Optimize and download PDF") wraps
+     inside it instead of pushing the button past the card. */
   .sc-form .form-actions > .btn {
     flex: 1 1 100%;
     max-width: none;
+    white-space: normal;
+    text-align: center;
   }
 }
 
