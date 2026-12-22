@@ -24,6 +24,9 @@ const PAGES = [
   'pdf-merge',
   'pdf-tools',
   'pdf-compress',
+  'cv-templates',
+  'cover-letter-templates',
+  'cv-checklist',
 ];
 
 let dispose: (() => void) | null = null;

@@ -723,3 +723,31 @@ unchanged.
 - **No examples** on these pages: they need the user's own file.
 - Tests: `tests/filesRedesign.test.ts`; the heading-name test and `e2e/redesign-layout.spec.ts`
   now cover 17 pages.
+
+## Page redesign: Job Application Toolkit (and four fixes)
+
+CV / Resume Templates, Cover Letter Templates and the Application Checklist use the shared
+`showcase()` layout with green header illustrations (`src/ui/art/jobHeroes.ts`). The views
+were rewritten (`src/ui/tools/jobApplication.ts`); field ids and remembered keys are unchanged.
+
+Fixed while redesigning:
+
+- **“Generate CV” / “Generate letter” did nothing.** The submit button was outside the
+  `<form>`, so clicking it never submitted; the preview only appeared through Print.
+- **Print printed the whole site.** There were no print styles. Now `printOnly()` puts a copy
+  of the document (CV, letter or checklist with its ticks) in `#print-root` under `<body>`, the
+  print style sheet shows only that, and it is removed on `afterprint`. (Hiding the rest with
+  `visibility` did not work: the page's container-query wrapper became the positioning box.)
+- **The style choice was ignored.** Classic, Modern and Graduate CVs (and the three letter
+  styles) gave identical text. Now Classic uses capital headings, Modern puts name and role on
+  one line and joins skills, Graduate lists education first; letter styles change the opening.
+- **Letter wording:** the Bangla sentence read “আমি আবেদন করছি <পদ>।” — now “আমি <পদ> পদে আবেদন
+  করছি।”; English without a job title no longer says “the position of the advertised position”.
+
+Also: site button classes (the old `button-primary`/`button-secondary` had no styles), a field
+error for a missing name (forms are `novalidate` so the message is in the page language), an
+empty state for the preview, two examples each for CV and letter, and a checklist result card
+with progress bar, done/left tiles and the list of what is still to do.
+
+Tests: `tests/jobsRedesign.test.ts` (regression tests for all four fixes), `e2e/jobs.spec.ts`
+(real button and print emulation); name and layout checks now cover 20 pages.

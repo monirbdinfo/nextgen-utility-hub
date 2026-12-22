@@ -19,6 +19,9 @@ const PAGES = [
   'pdf-merge',
   'pdf-tools',
   'pdf-compress',
+  'cv-templates',
+  'cover-letter-templates',
+  'cv-checklist',
 ];
 const WIDTHS = [1440, 1024, 768, 390, 320];
 
@@ -35,8 +38,9 @@ for (const id of PAGES) {
           const shown = await page
             .locator('.sc-result')
             .evaluate((el) =>
-              [...el.querySelectorAll<HTMLElement>('.result-value, textarea, output')].some((x) =>
-                ((x as HTMLTextAreaElement).value ?? x.textContent ?? '').replace('—', '').trim(),
+              [...el.querySelectorAll<HTMLElement>('.result-value, textarea, output, pre')].some(
+                (x) =>
+                  ((x as HTMLTextAreaElement).value ?? x.textContent ?? '').replace('—', '').trim(),
               ),
             );
           expect(shown).toBe(true);

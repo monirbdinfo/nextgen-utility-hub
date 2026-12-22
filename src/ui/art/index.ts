@@ -25,6 +25,7 @@ import {
   pdfPagesHeroArt,
   pdfReduceHeroArt,
 } from './fileHeroes';
+import { checklistHeroArt, coverLetterHeroArt, cvHeroArt } from './jobHeroes';
 import { numberHeroArt } from './numberHero';
 import { photoHeroArt } from './photoHero';
 import { qrHeroArt } from './qrHero';
@@ -53,4 +54,7 @@ export const HERO_ART: Readonly<Record<string, (lang: Lang) => SVGElement>> = {
   'pdf-merge': pdfMergeHeroArt,
   'pdf-tools': pdfPagesHeroArt,
   'pdf-compress': pdfReduceHeroArt,
+  'cv-templates': cvHeroArt,
+  'cover-letter-templates': coverLetterHeroArt,
+  'cv-checklist': checklistHeroArt,
 };
