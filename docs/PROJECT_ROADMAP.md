@@ -656,3 +656,98 @@ spilling out of a card, the longest supported number fitting its card).
 - Playwright blocks service workers by default (`playwright.config.ts`), because a worker would
   answer requests before `page.route()` mocks; `e2e/seo-pwa.spec.ts` allows it for the offline
   test. The "nothing logged" checks ignore Playwright's own "registration blocked" warning.
+
+## Page redesign: General Utilities
+
+The five remaining General Utilities pages (Date Difference, Loan EMI, Bandwidth & Data
+Usage, Unit Converter, Land Measurement Converter) follow the illustrated style of the Age
+Calculator. No new mockups: the existing redesigned pages are the reference.
+
+- **Shared layout, not copies:** `src/ui/tools/showcase.ts` rearranges a view that is built
+  the usual way (`.tool-layout` with `.tool-form`, `section.result` and the notes disclosure)
+  into titled input and result cards, four feature cards, "How is this calculated?" (made from
+  the tool's notes), common uses, examples and related tools. Result rows show as coloured
+  tiles with the headline answer on the brand gradient. CSS uses the `sc-` prefix and container
+  queries. The calculators, field ids and error wiring are unchanged, so the remaining toolkits
+  can be redesigned with a spec per page instead of ~1,000 lines of page CSS each.
+- **Header illustrations:** `src/ui/art/svg.ts` (helpers) and `src/ui/art/generalHeroes.ts`;
+  `src/ui/art/index.ts` maps tool ids to illustrations for `toolPage.ts`.
+- **Examples:** each page has four examples that fill the form and calculate.
+- **Restructured views:** Bandwidth & Data Usage now has one input card (download and usage
+  sections) and a result card with two tiles, in Bangla units in Bangla. Unit Converter has a
+  result tile, a "1 m = 0.001 km" rate line and a swap button. Fixed: the Unit Converter
+  started on mm → cm instead of m → km, and its description promised area units it does not
+  have.
+- Tests: `tests/generalRedesign.test.ts`; `e2e/redesign-layout.spec.ts` checks every page at
+  1,440, 1,024, 768, 390 and 320 px in English and Bangla (no horizontal scroll, nothing
+  sticking out of a card) after an example has filled in a result.
+
+## Page redesign: Bangla Number & Text Toolkit
+
+Bangla ⇄ English Digits, Taka in Words, Date Text Formatter, Unicode Text Cleaner and the
+Bijoy ⇄ Unicode Converter use the shared `showcase()` layout (Number to Words was redesigned
+earlier). The calculators are unchanged.
+
+- **Header illustrations** (`src/ui/art/banglaHeroes.ts`): digit cards, a cheque, a calendar
+  with date chips, before/after text cards and a Bijoy → Unicode pair. The cheque words, the
+  dates (16 December 1971) and the Unicode sample are produced by the real converters, so a
+  picture never shows a wrong spelling.
+- **Bangla toolkit look:** purple input-card icon and headline tile, as on Number to Words.
+  The Unicode Cleaner keeps its input and result stacked at every width (long text).
+- **Examples:** four per page. `showcase()` examples can now tick radio buttons, so the Digit
+  and Bijoy examples also set the direction.
+- Tests: `tests/banglaRedesign.test.ts`; `e2e/redesign-layout.spec.ts` now covers both
+  toolkits (10 pages × 5 widths × 2 languages).
+- Card headings must not repeat a control's name (a card called "Cleaned text" around a text
+  box called "Cleaned text" gives screen readers two things with one name);
+  `tests/redesignNames.test.ts` checks this on every redesigned page in both languages.
+
+## Page redesign: Privacy-First File Tools
+
+Image Converter, Image Resizer, Image Cropper, Create PDF, PDF Merge & Split, PDF Page Tools
+and Reduce PDF Size use the shared `showcase()` layout (Image Compressor and the Photo &
+Signature Resizer were redesigned earlier). Image decoding, encoding and the PDF operations are
+unchanged.
+
+- **Upload card:** `showcase()` gained an optional `upload` heading for the image tools' file
+  card. It now picks the settings card as the real `<form>`, because the image upload card also
+  carries `.tool-form`; an existing settings heading (with its id) is replaced, not duplicated.
+- **PDF tools restructured:** the four tools were one loose section with non-site button
+  classes. They now have a form card (site `btn` buttons) and a "Your PDF" result card with an
+  empty state, the downloaded file's name and size as tiles, and the size comparison of Reduce
+  PDF Size as tiles. Page text (intro, features, how it works, uses) in both languages.
+- **Fixed:** in PDF Merge & Split the "Page range" field showed on load although it only
+  applies to "Extract page range".
+- **Illustrations:** `src/ui/art/fileHeroes.ts` (format badges, resize frame, crop frame, PDF
+  create/merge/page order/size). Orange headline tiles for this toolkit.
+- **No examples** on these pages: they need the user's own file.
+- Tests: `tests/filesRedesign.test.ts`; the heading-name test and `e2e/redesign-layout.spec.ts`
+  now cover 17 pages.
+
+## Page redesign: Job Application Toolkit (and four fixes)
+
+CV / Resume Templates, Cover Letter Templates and the Application Checklist use the shared
+`showcase()` layout with green header illustrations (`src/ui/art/jobHeroes.ts`). The views
+were rewritten (`src/ui/tools/jobApplication.ts`); field ids and remembered keys are unchanged.
+
+Fixed while redesigning:
+
+- **“Generate CV” / “Generate letter” did nothing.** The submit button was outside the
+  `<form>`, so clicking it never submitted; the preview only appeared through Print.
+- **Print printed the whole site.** There were no print styles. Now `printOnly()` puts a copy
+  of the document (CV, letter or checklist with its ticks) in `#print-root` under `<body>`, the
+  print style sheet shows only that, and it is removed on `afterprint`. (Hiding the rest with
+  `visibility` did not work: the page's container-query wrapper became the positioning box.)
+- **The style choice was ignored.** Classic, Modern and Graduate CVs (and the three letter
+  styles) gave identical text. Now Classic uses capital headings, Modern puts name and role on
+  one line and joins skills, Graduate lists education first; letter styles change the opening.
+- **Letter wording:** the Bangla sentence read “আমি আবেদন করছি <পদ>।” — now “আমি <পদ> পদে আবেদন
+  করছি।”; English without a job title no longer says “the position of the advertised position”.
+
+Also: site button classes (the old `button-primary`/`button-secondary` had no styles), a field
+error for a missing name (forms are `novalidate` so the message is in the page language), an
+empty state for the preview, two examples each for CV and letter, and a checklist result card
+with progress bar, done/left tiles and the list of what is still to do.
+
+Tests: `tests/jobsRedesign.test.ts` (regression tests for all four fixes), `e2e/jobs.spec.ts`
+(real button and print emulation); name and layout checks now cover 20 pages.

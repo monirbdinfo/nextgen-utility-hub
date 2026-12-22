@@ -20,8 +20,8 @@ test('converts land units live, in Bangla too', async ({ page }) => {
   const row = (label: string) =>
     page.locator('.result-row').filter({ has: page.locator('dt', { hasText: label }) });
   await expect(row('Decimal (shatak)').locator('.result-value')).toHaveText('33.0579');
-  await page.getByLabel('Unit').selectOption('acre');
-  await page.getByLabel('Area').fill('1');
+  await page.getByLabel('Unit', { exact: true }).selectOption('acre');
+  await page.getByLabel('Area', { exact: true }).fill('1');
   await expect(row('Decimal (shatak)').locator('.result-value')).toHaveText('100');
   await expect(row('In bigha, katha and chhatak').locator('.result-value')).toHaveText(
     '3 bigha 0 katha 8 chhatak',

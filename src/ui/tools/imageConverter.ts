@@ -20,6 +20,7 @@ import {
 import { icon } from '../icons';
 import { IMG, formatField, imageFormatters, imageInput, type LoadedImage } from './imageInput';
 import { field, notes, resultPanel, type ToolView } from './kit';
+import { showcase } from './showcase';
 
 const S = defineStrings({
   en: {
@@ -62,6 +63,26 @@ const S = defineStrings({
     n2: 'Converting changes how the image is stored, not its pixel dimensions. It can reduce quality (JPEG, WebP) or increase the file size (often PNG). Sizes are shown honestly after converting.',
     n3: 'JPEG cannot store transparency: transparent areas become white. PNG and WebP keep transparency. Animated images are converted as a single still frame.',
     n4: 'The converted file does not include the original’s metadata, such as camera details or GPS location; photos are turned the right way up. Limits: files up to 25 MB; images up to 8,192 pixels per side and 16.7 megapixels. Whether WebP can be saved depends on the browser (Safari cannot).',
+    sc_uploadTitle: 'Your image',
+    sc_uploadIntro: 'Choose a JPEG, PNG or WebP. It is opened on your device, never uploaded.',
+    sc_formIntro: 'Pick the format you need. The size in pixels stays the same.',
+    sc_resultTitle: 'Converted image',
+    sc_f1Title: 'JPEG ⇄ PNG ⇄ WebP',
+    sc_f1: 'Convert between the three web formats your browser can write.',
+    sc_f2Title: 'Same pixels',
+    sc_f2: 'The picture keeps its exact width and height.',
+    sc_f3Title: 'Format checked',
+    sc_f3: 'The file is checked after saving, so you get the format you asked for.',
+    sc_f4Title: 'Never uploaded',
+    sc_f4: 'Decoding and saving happen in this browser tab.',
+    sc_use1: 'PNG screenshots to smaller JPEG for email',
+    sc_use2: 'WebP from a website to JPEG for forms that reject WebP',
+    sc_use3: 'JPEG to PNG before editing',
+    sc_use4: 'Images for a website in WebP',
+    sc_howTitle: 'Privacy, quality and limits',
+    sc_usesTitle: 'Common uses',
+    sc_relatedTitle: 'Related tools',
+    sc_relatedIntro: 'More tools in Privacy-First File Tools.',
   },
   bn: {
     controls: 'রূপান্তরের সেটিংস',
@@ -104,6 +125,26 @@ const S = defineStrings({
     n2: 'রূপান্তরে ছবি কীভাবে সংরক্ষিত হয় তা বদলায়, পিক্সেলের মাপ নয়। এতে মান কমতে পারে (JPEG, WebP) বা ফাইল বড় হতে পারে (প্রায়ই PNG)। রূপান্তরের পর আসল সাইজ দেখানো হয়।',
     n3: 'JPEG স্বচ্ছতা রাখতে পারে না: স্বচ্ছ অংশ সাদা হয়ে যায়। PNG ও WebP স্বচ্ছতা রাখে। অ্যানিমেটেড ছবি একটি স্থির ফ্রেম হিসেবে রূপান্তরিত হয়।',
     n4: 'রূপান্তরিত ফাইলে মূল ছবির মেটাডেটা (যেমন ক্যামেরার তথ্য বা GPS অবস্থান) থাকে না; ছবি সোজা করে নেওয়া হয়। সীমা: ফাইল সর্বোচ্চ ২৫ MB; প্রতি দিকে ৮,১৯২ পিক্সেল ও ১৬.৭ মেগাপিক্সেল পর্যন্ত। WebP সংরক্ষণ করা যাবে কি না তা ব্রাউজারের উপর নির্ভর করে (Safari পারে না)।',
+    sc_uploadTitle: 'আপনার ছবি',
+    sc_uploadIntro: 'JPEG, PNG বা WebP বাছাই করুন। ছবি আপনার ডিভাইসেই খোলে, কখনো আপলোড হয় না।',
+    sc_formIntro: 'যে ফরম্যাট দরকার তা বাছাই করুন। পিক্সেলে মাপ একই থাকে।',
+    sc_resultTitle: 'রূপান্তরিত ছবি',
+    sc_f1Title: 'JPEG ⇄ PNG ⇄ WebP',
+    sc_f1: 'ব্রাউজার যে তিনটি ওয়েব ফরম্যাট লিখতে পারে তার মধ্যে রূপান্তর।',
+    sc_f2Title: 'একই পিক্সেল',
+    sc_f2: 'ছবির প্রস্থ ও উচ্চতা হুবহু থাকে।',
+    sc_f3Title: 'ফরম্যাট যাচাই',
+    sc_f3: 'সেভের পর ফাইল যাচাই হয়, তাই যে ফরম্যাট চেয়েছেন সেটাই পান।',
+    sc_f4Title: 'কখনো আপলোড নয়',
+    sc_f4: 'ডিকোড ও সেভ এই ব্রাউজার ট্যাবেই হয়।',
+    sc_use1: 'ইমেইলের জন্য PNG স্ক্রিনশট ছোট JPEG-এ',
+    sc_use2: 'WebP না নেওয়া ফর্মের জন্য WebP থেকে JPEG',
+    sc_use3: 'এডিটের আগে JPEG থেকে PNG',
+    sc_use4: 'ওয়েবসাইটের ছবি WebP-তে',
+    sc_howTitle: 'গোপনীয়তা, মান ও সীমা',
+    sc_usesTitle: 'যে কাজে লাগে',
+    sc_relatedTitle: 'সম্পর্কিত টুল',
+    sc_relatedIntro: 'প্রাইভেসি-প্রথম ফাইল টুলের আরও টুল।',
   },
 });
 
@@ -416,7 +457,7 @@ export const imageConverter: ToolView = (ctx) => {
   // Restore after a language switch (the File stays in memory, never in storage).
   input.restore();
 
-  return h(
+  const layout = h(
     'div',
     { class: 'tool-layout tool-layout-stacked image-tool' },
     input.el,
@@ -424,6 +465,25 @@ export const imageConverter: ToolView = (ctx) => {
     panel.el,
     notes(ctx, [L('n1'), L('n2'), L('n3'), L('n4')], L('notesTitle')),
   );
+  return showcase(ctx, layout, {
+    id: 'image-converter',
+    category: 'files',
+    upload: { icon: 'upload', title: L('sc_uploadTitle'), intro: L('sc_uploadIntro') },
+    form: { icon: 'convert', title: L('controls'), intro: L('sc_formIntro') },
+    result: { icon: 'image', title: L('sc_resultTitle') },
+    features: [
+      ['convert', 'blue', L('sc_f1Title'), L('sc_f1')],
+      ['image', 'green', L('sc_f2Title'), L('sc_f2')],
+      ['check', 'violet', L('sc_f3Title'), L('sc_f3')],
+      ['lock', 'amber', L('sc_f4Title'), L('sc_f4')],
+    ],
+    how: { title: L('sc_howTitle') },
+    uses: {
+      title: L('sc_usesTitle'),
+      items: [L('sc_use1'), L('sc_use2'), L('sc_use3'), L('sc_use4')],
+    },
+    related: { title: L('sc_relatedTitle'), intro: L('sc_relatedIntro') },
+  });
 };
 
 /** The browser produced a different format than requested. */

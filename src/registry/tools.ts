@@ -72,8 +72,8 @@ export const tools: readonly Tool[] = [
     category: 'general',
     name: { en: 'Unit Converter', bn: 'ইউনিট কনভার্টার' },
     description: {
-      en: 'Convert length, weight, area and more.',
-      bn: 'দৈর্ঘ্য, ওজন, ক্ষেত্রফল ইত্যাদি রূপান্তর।',
+      en: 'Convert length, weight, temperature and digital storage units, with exact factors.',
+      bn: 'দৈর্ঘ্য, ওজন, তাপমাত্রা ও ডিজিটাল স্টোরেজের একক রূপান্তর, নির্ভুল গুণকে।',
     },
     keywords: ['convert', 'length', 'weight', 'কনভার্ট'],
     status: 'available',
