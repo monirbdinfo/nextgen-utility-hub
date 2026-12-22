@@ -17,6 +17,13 @@ const PAGES = [
   'date-formatter',
   'unicode-cleaner',
   'bijoy-unicode-converter',
+  'image-converter',
+  'image-resizer',
+  'image-cropper',
+  'pdf-create',
+  'pdf-merge',
+  'pdf-tools',
+  'pdf-compress',
 ];
 
 let dispose: (() => void) | null = null;
@@ -41,8 +48,8 @@ describe('card headings do not repeat control names', () => {
       document.body.innerHTML = '<div id="app"></div>';
       const root = document.getElementById('app') as HTMLElement;
       dispose = mountApp(root);
-      const cards = [...root.querySelectorAll<HTMLElement>('.sc-form, .sc-result')].map((c) =>
-        norm(document.getElementById(c.getAttribute('aria-labelledby') ?? '')?.textContent),
+      const cards = [...root.querySelectorAll<HTMLElement>('.sc-upload, .sc-form, .sc-result')].map(
+        (c) => norm(document.getElementById(c.getAttribute('aria-labelledby') ?? '')?.textContent),
       );
       const labels = [...root.querySelectorAll<HTMLLabelElement>('.sc-page label')].map((l) =>
         norm(l.textContent),

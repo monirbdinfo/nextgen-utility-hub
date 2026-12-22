@@ -30,11 +30,19 @@ export interface ShowcaseExample {
   values: Record<string, string>;
 }
 
+export interface CardSpec {
+  icon: UiIcon;
+  title: string;
+  intro?: string;
+}
+
 export interface ShowcaseSpec {
   /** Registry id of the tool (excluded from the related list). */
   id: string;
   category: CategoryId;
-  form: { icon: UiIcon; title: string; intro: string };
+  form: CardSpec;
+  /** File tools: heading for the upload card (`.image-input` or `.sc-upload` in the layout). */
+  upload?: CardSpec;
   result: { icon: UiIcon; title: string };
   /** Four short feature cards: icon, tone, title, text. */
   features: Array<[UiIcon, Tone, string, string]>;
@@ -53,6 +61,7 @@ export function showcase(ctx: ToolContext, layout: HTMLElement, spec: ShowcaseSp
   const n = ++uid;
   const ids = {
     form: `sc-form-title-${n}`,
+    upload: `sc-upload-title-${n}`,
     result: `sc-result-title-${n}`,
     how: `sc-how-${n}`,
     uses: `sc-uses-${n}`,
@@ -61,25 +70,44 @@ export function showcase(ctx: ToolContext, layout: HTMLElement, spec: ShowcaseSp
   };
   layout.classList.add('sc-main');
 
-  // ---- Input card ----
-  const form = layout.querySelector<HTMLElement>('.tool-form');
-  if (form) {
-    form.classList.add('sc-form');
-    form.removeAttribute('aria-label');
-    form.setAttribute('aria-labelledby', ids.form);
-    form.prepend(
+  /** Titled card head; an existing direct `h2` (with its id) is replaced, so labels still work. */
+  const headInto = (card: HTMLElement, id: string, c: CardSpec, cls = 'sc-head-icon'): void => {
+    const old = card.querySelector<HTMLElement>(':scope > h2');
+    const headingId = old?.id || id;
+    card.removeAttribute('aria-label');
+    card.setAttribute('aria-labelledby', headingId);
+    const head = h(
+      'div',
+      { class: 'sc-card-head' },
+      h('span', { class: cls }, icon(c.icon, 22)),
       h(
         'div',
-        { class: 'sc-card-head' },
-        h('span', { class: 'sc-head-icon' }, icon(spec.form.icon, 22)),
-        h(
-          'div',
-          {},
-          h('h2', { id: ids.form, class: 'sc-card-title' }, spec.form.title),
-          h('p', {}, spec.form.intro),
-        ),
+        {},
+        h('h2', { id: headingId, class: 'sc-card-title' }, c.title),
+        c.intro ? h('p', {}, c.intro) : null,
       ),
     );
+    if (old) old.replaceWith(head);
+    else card.prepend(head);
+  };
+
+  // ---- Upload card (file tools) ----
+  const upload = spec.upload
+    ? layout.querySelector<HTMLElement>(':scope > .image-input, :scope > .sc-upload')
+    : null;
+  if (upload && spec.upload) {
+    upload.classList.add('sc-upload');
+    headInto(upload, ids.upload, spec.upload);
+  }
+
+  // ---- Input card: the real <form> first (an upload card can also carry .tool-form) ----
+  const form =
+    layout.querySelector<HTMLElement>(':scope > form.tool-form') ??
+    [...layout.querySelectorAll<HTMLElement>(':scope > .tool-form')].find((el) => el !== upload) ??
+    null;
+  if (form) {
+    form.classList.add('sc-form');
+    headInto(form, ids.form, spec.form);
   }
 
   // ---- Result card ----

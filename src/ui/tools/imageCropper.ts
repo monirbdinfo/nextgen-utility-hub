@@ -50,6 +50,7 @@ import {
   type Field,
   type ToolView,
 } from './kit';
+import { showcase } from './showcase';
 
 const S = defineStrings({
   en: {
@@ -104,6 +105,26 @@ const S = defineStrings({
     n2: 'Cropping copies the selected pixels at their original size. Coordinates are pixels of the original image, measured from its top-left corner after the photo’s orientation tag is applied.',
     n3: 'The cropped file does not include the original’s metadata, such as camera details or GPS location.',
     n4: 'Limits: files up to 25 MB and 50 megapixels; a crop can be at most 8,192 pixels per side and 16.7 megapixels. JPEG and WebP are saved at quality 92%. Whether WebP can be saved depends on the browser (Safari cannot).',
+    sc_uploadTitle: 'Your image',
+    sc_uploadIntro: 'Choose a JPEG, PNG or WebP. It is opened on your device, never uploaded.',
+    sc_formIntro: 'Drag the frame or type its position and size. Arrow keys move it too.',
+    sc_resultTitle: 'Cropped image',
+    sc_f1Title: 'Drag or type',
+    sc_f1: 'Draw the crop with the mouse or touch, or enter exact pixels.',
+    sc_f2Title: 'Aspect presets',
+    sc_f2: 'Square, 4:3, 16:9, passport-style and free.',
+    sc_f3Title: 'Keyboard friendly',
+    sc_f3: 'Move and resize the frame with the arrow keys.',
+    sc_f4Title: 'Exact source pixels',
+    sc_f4: 'The crop is saved as PNG straight from the original pixels.',
+    sc_use1: 'Cutting a face out of a group photo',
+    sc_use2: 'Square pictures for profiles',
+    sc_use3: 'Removing borders from scans and screenshots',
+    sc_use4: '16:9 images for slides and videos',
+    sc_howTitle: 'Privacy, quality and limits',
+    sc_usesTitle: 'Common uses',
+    sc_relatedTitle: 'Related tools',
+    sc_relatedIntro: 'More tools in Privacy-First File Tools.',
   },
   bn: {
     editor: 'ক্রপের জায়গা',
@@ -159,6 +180,26 @@ const S = defineStrings({
     n2: 'ক্রপ করলে নির্বাচিত পিক্সেল মূল মাপেই কপি হয়। স্থানাঙ্কগুলো মূল ছবির পিক্সেলে, ছবির ওরিয়েন্টেশন ট্যাগ প্রয়োগের পর উপরের বাম কোণ থেকে মাপা।',
     n3: 'ক্রপ করা ফাইলে মূল ছবির মেটাডেটা (যেমন ক্যামেরার তথ্য বা GPS অবস্থান) থাকে না।',
     n4: 'সীমা: ফাইল সর্বোচ্চ ২৫ MB ও ৫০ মেগাপিক্সেল; ক্রপ প্রতি দিকে সর্বোচ্চ ৮,১৯২ পিক্সেল ও ১৬.৭ মেগাপিক্সেল। JPEG ও WebP মান ৯২%-এ সংরক্ষিত হয়। WebP সংরক্ষণ করা যাবে কি না তা ব্রাউজারের উপর নির্ভর করে (Safari পারে না)।',
+    sc_uploadTitle: 'আপনার ছবি',
+    sc_uploadIntro: 'JPEG, PNG বা WebP বাছাই করুন। ছবি আপনার ডিভাইসেই খোলে, কখনো আপলোড হয় না।',
+    sc_formIntro: 'ফ্রেম টেনে আনুন বা অবস্থান ও মাপ লিখুন। অ্যারো কি দিয়েও সরানো যায়।',
+    sc_resultTitle: 'ক্রপ করা ছবি',
+    sc_f1Title: 'টেনে বা লিখে',
+    sc_f1: 'মাউস বা টাচে ক্রপ আঁকুন, বা নির্দিষ্ট পিক্সেল লিখুন।',
+    sc_f2Title: 'অনুপাতের প্রিসেট',
+    sc_f2: 'বর্গাকার, ৪:৩, ১৬:৯, পাসপোর্ট ধরনের ও মুক্ত।',
+    sc_f3Title: 'কিবোর্ডে সহজ',
+    sc_f3: 'অ্যারো কি দিয়ে ফ্রেম সরান ও ছোট-বড় করুন।',
+    sc_f4Title: 'মূল পিক্সেল',
+    sc_f4: 'ক্রপ সরাসরি মূল পিক্সেল থেকে PNG হিসেবে সেভ হয়।',
+    sc_use1: 'গ্রুপ ছবি থেকে একজনের মুখ কাটা',
+    sc_use2: 'প্রোফাইলের জন্য বর্গাকার ছবি',
+    sc_use3: 'স্ক্যান ও স্ক্রিনশটের কিনারা বাদ দেওয়া',
+    sc_use4: 'স্লাইড ও ভিডিওর জন্য ১৬:৯ ছবি',
+    sc_howTitle: 'গোপনীয়তা, মান ও সীমা',
+    sc_usesTitle: 'যে কাজে লাগে',
+    sc_relatedTitle: 'সম্পর্কিত টুল',
+    sc_relatedIntro: 'প্রাইভেসি-প্রথম ফাইল টুলের আরও টুল।',
   },
 });
 
@@ -656,7 +697,7 @@ export const imageCropper: ToolView = (ctx) => {
   // Restore after a language switch (the File stays in memory, never in storage).
   input.restore();
 
-  return h(
+  const layout = h(
     'div',
     { class: 'tool-layout tool-layout-stacked image-tool' },
     input.el,
@@ -665,4 +706,23 @@ export const imageCropper: ToolView = (ctx) => {
     panel.el,
     notes(ctx, [L('n1'), L('n2'), L('n3'), L('n4')], L('notesTitle')),
   );
+  return showcase(ctx, layout, {
+    id: 'image-cropper',
+    category: 'files',
+    upload: { icon: 'upload', title: L('sc_uploadTitle'), intro: L('sc_uploadIntro') },
+    form: { icon: 'crop', title: L('controls'), intro: L('sc_formIntro') },
+    result: { icon: 'image', title: L('sc_resultTitle') },
+    features: [
+      ['crop', 'blue', L('sc_f1Title'), L('sc_f1')],
+      ['grid', 'violet', L('sc_f2Title'), L('sc_f2')],
+      ['gear', 'amber', L('sc_f3Title'), L('sc_f3')],
+      ['image', 'green', L('sc_f4Title'), L('sc_f4')],
+    ],
+    how: { title: L('sc_howTitle') },
+    uses: {
+      title: L('sc_usesTitle'),
+      items: [L('sc_use1'), L('sc_use2'), L('sc_use3'), L('sc_use4')],
+    },
+    related: { title: L('sc_relatedTitle'), intro: L('sc_relatedIntro') },
+  });
 };

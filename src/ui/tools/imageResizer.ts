@@ -25,6 +25,7 @@ import {
 import { icon } from '../icons';
 import { IMG, formatField, imageFormatters, imageInput, type LoadedImage } from './imageInput';
 import { bindMemo, checkbox, field, notes, resultPanel, textInput, type ToolView } from './kit';
+import { showcase } from './showcase';
 
 const S = defineStrings({
   en: {
@@ -63,6 +64,27 @@ const S = defineStrings({
     n2: 'The resized file does not include the original’s metadata, such as camera details or GPS location. Photos are shown and resized the right way up, following their orientation tag.',
     n3: 'Limits: files up to 25 MB and 50 megapixels; output up to 8,192 pixels per side and 16.7 megapixels in total, so it also works on phones.',
     n4: 'Resizing is not lossless. JPEG and WebP are saved at quality 92%. Whether WebP can be saved depends on the browser (Safari cannot).',
+    sc_uploadTitle: 'Your image',
+    sc_uploadIntro: 'Choose a JPEG, PNG or WebP. It is opened on your device, never uploaded.',
+    sc_formIntro:
+      'Type the width and height in pixels, or pick a preset. Lock the aspect ratio to avoid stretching.',
+    sc_resultTitle: 'Resized image',
+    sc_f1Title: 'Exact pixels',
+    sc_f1: 'Any width and height, with presets for common sizes.',
+    sc_f2Title: 'Aspect lock',
+    sc_f2: 'Keep the proportions so faces and text are not stretched.',
+    sc_f3Title: 'Format of your choice',
+    sc_f3: 'Save as JPEG, PNG or WebP with a quality setting.',
+    sc_f4Title: 'Never uploaded',
+    sc_f4: 'The image is resized in this browser tab.',
+    sc_use1: 'Photos for online application forms',
+    sc_use2: 'Images for websites, blogs and marketplaces',
+    sc_use3: 'Profile pictures and banners',
+    sc_use4: 'Smaller pictures to send by email or chat',
+    sc_howTitle: 'Privacy, quality and limits',
+    sc_usesTitle: 'Common uses',
+    sc_relatedTitle: 'Related tools',
+    sc_relatedIntro: 'More tools in Privacy-First File Tools.',
   },
   bn: {
     resizedAlt: 'রিসাইজ করা ছবির প্রিভিউ',
@@ -99,6 +121,27 @@ const S = defineStrings({
     n2: 'রিসাইজ করা ফাইলে মূল ছবির মেটাডেটা (যেমন ক্যামেরার তথ্য বা GPS অবস্থান) থাকে না। ছবির ওরিয়েন্টেশন ট্যাগ অনুযায়ী সোজা করে দেখানো ও রিসাইজ করা হয়।',
     n3: 'সীমা: ফাইল সর্বোচ্চ ২৫ MB ও ৫০ মেগাপিক্সেল; ফলাফল প্রতি দিকে সর্বোচ্চ ৮,১৯২ পিক্সেল ও মোট ১৬.৭ মেগাপিক্সেল, যাতে ফোনেও কাজ করে।',
     n4: 'রিসাইজ লসলেস নয়। JPEG ও WebP মান ৯২%-এ সংরক্ষিত হয়। WebP সংরক্ষণ করা যাবে কি না তা ব্রাউজারের উপর নির্ভর করে (Safari পারে না)।',
+    sc_uploadTitle: 'আপনার ছবি',
+    sc_uploadIntro: 'JPEG, PNG বা WebP বাছাই করুন। ছবি আপনার ডিভাইসেই খোলে, কখনো আপলোড হয় না।',
+    sc_formIntro:
+      'পিক্সেলে প্রস্থ ও উচ্চতা দিন, বা একটি প্রিসেট বাছাই করুন। টানা না হওয়ার জন্য অনুপাত লক রাখুন।',
+    sc_resultTitle: 'রিসাইজ করা ছবি',
+    sc_f1Title: 'নির্দিষ্ট পিক্সেল',
+    sc_f1: 'যেকোনো প্রস্থ ও উচ্চতা, প্রচলিত মাপের প্রিসেটসহ।',
+    sc_f2Title: 'অনুপাত লক',
+    sc_f2: 'মুখ বা লেখা যেন টানা না দেখায়, তাই অনুপাত ঠিক থাকে।',
+    sc_f3Title: 'পছন্দের ফরম্যাট',
+    sc_f3: 'মান নির্ধারণসহ JPEG, PNG বা WebP-তে সেভ।',
+    sc_f4Title: 'কখনো আপলোড নয়',
+    sc_f4: 'ছবি এই ব্রাউজার ট্যাবেই রিসাইজ হয়।',
+    sc_use1: 'অনলাইন আবেদন ফর্মের ছবি',
+    sc_use2: 'ওয়েবসাইট, ব্লগ ও মার্কেটপ্লেসের ছবি',
+    sc_use3: 'প্রোফাইল ছবি ও ব্যানার',
+    sc_use4: 'ইমেইল বা চ্যাটে পাঠানোর জন্য ছোট ছবি',
+    sc_howTitle: 'গোপনীয়তা, মান ও সীমা',
+    sc_usesTitle: 'যে কাজে লাগে',
+    sc_relatedTitle: 'সম্পর্কিত টুল',
+    sc_relatedIntro: 'প্রাইভেসি-প্রথম ফাইল টুলের আরও টুল।',
   },
 });
 
@@ -413,7 +456,7 @@ export const imageResizer: ToolView = (ctx) => {
   // Restore after a language switch (the File stays in memory, never in storage).
   input.restore();
 
-  return h(
+  const layout = h(
     'div',
     { class: 'tool-layout tool-layout-stacked image-tool' },
     input.el,
@@ -421,4 +464,23 @@ export const imageResizer: ToolView = (ctx) => {
     panel.el,
     notes(ctx, [L('n1'), L('n2'), L('n3'), L('n4')], L('notesTitle')),
   );
+  return showcase(ctx, layout, {
+    id: 'image-resizer',
+    category: 'files',
+    upload: { icon: 'upload', title: L('sc_uploadTitle'), intro: L('sc_uploadIntro') },
+    form: { icon: 'ruler', title: L('newSize'), intro: L('sc_formIntro') },
+    result: { icon: 'image', title: L('sc_resultTitle') },
+    features: [
+      ['ruler', 'blue', L('sc_f1Title'), L('sc_f1')],
+      ['lock', 'violet', L('sc_f2Title'), L('sc_f2')],
+      ['image', 'green', L('sc_f3Title'), L('sc_f3')],
+      ['shield', 'amber', L('sc_f4Title'), L('sc_f4')],
+    ],
+    how: { title: L('sc_howTitle') },
+    uses: {
+      title: L('sc_usesTitle'),
+      items: [L('sc_use1'), L('sc_use2'), L('sc_use3'), L('sc_use4')],
+    },
+    related: { title: L('sc_relatedTitle'), intro: L('sc_relatedIntro') },
+  });
 };

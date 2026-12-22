@@ -16,6 +16,15 @@ import {
   landHeroArt,
   unitHeroArt,
 } from './generalHeroes';
+import {
+  imageConverterHeroArt,
+  imageCropperHeroArt,
+  imageResizerHeroArt,
+  pdfCreateHeroArt,
+  pdfMergeHeroArt,
+  pdfPagesHeroArt,
+  pdfReduceHeroArt,
+} from './fileHeroes';
 import { numberHeroArt } from './numberHero';
 import { photoHeroArt } from './photoHero';
 import { qrHeroArt } from './qrHero';
@@ -37,4 +46,11 @@ export const HERO_ART: Readonly<Record<string, (lang: Lang) => SVGElement>> = {
   'job-photo-resizer': photoHeroArt,
   'qr-code-generator': qrHeroArt,
   'image-compressor': compressHeroArt,
+  'image-converter': imageConverterHeroArt,
+  'image-resizer': imageResizerHeroArt,
+  'image-cropper': imageCropperHeroArt,
+  'pdf-create': pdfCreateHeroArt,
+  'pdf-merge': pdfMergeHeroArt,
+  'pdf-tools': pdfPagesHeroArt,
+  'pdf-compress': pdfReduceHeroArt,
 };

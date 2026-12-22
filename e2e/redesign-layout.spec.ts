@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-/** Pages built with showcase(): General Utilities and Bangla Number & Text. */
+/** Pages built with showcase(): General Utilities, Bangla Number & Text, and File tools. */
 const PAGES = [
   'date-difference',
   'emi-calculator',
@@ -12,27 +12,36 @@ const PAGES = [
   'date-formatter',
   'unicode-cleaner',
   'bijoy-unicode-converter',
+  'image-converter',
+  'image-resizer',
+  'image-cropper',
+  'pdf-create',
+  'pdf-merge',
+  'pdf-tools',
+  'pdf-compress',
 ];
 const WIDTHS = [1440, 1024, 768, 390, 320];
 
 for (const id of PAGES) {
   for (const lang of ['en', 'bn'] as const) {
-    test(`${id} (${lang}): no overflow at any width, example gives a result`, async ({ page }) => {
+    test(`${id} (${lang}): no overflow at any width`, async ({ page }) => {
       await page.addInitScript((l) => localStorage.setItem('nguh.lang', l), lang);
       await page.goto(`/tool/${id}/`);
-      // Fill in the first example so the result tiles are on screen too.
-      await page.locator('.sc-example').first().click();
-      // Something is shown in the result card: a value tile or the converted text.
-      await expect(async () => {
-        const shown = await page
-          .locator('.sc-result')
-          .evaluate((el) =>
-            [...el.querySelectorAll<HTMLElement>('.result-value, textarea, output')].some((x) =>
-              ((x as HTMLTextAreaElement).value ?? x.textContent ?? '').replace('—', '').trim(),
-            ),
-          );
-        expect(shown).toBe(true);
-      }).toPass();
+      // Fill in the first example (where there is one) so result tiles are on screen too.
+      // File tools need the user's own file, so they have no examples.
+      if (await page.locator('.sc-example').count()) {
+        await page.locator('.sc-example').first().click();
+        await expect(async () => {
+          const shown = await page
+            .locator('.sc-result')
+            .evaluate((el) =>
+              [...el.querySelectorAll<HTMLElement>('.result-value, textarea, output')].some((x) =>
+                ((x as HTMLTextAreaElement).value ?? x.textContent ?? '').replace('—', '').trim(),
+              ),
+            );
+          expect(shown).toBe(true);
+        }).toPass();
+      }
       for (const width of WIDTHS) {
         await page.setViewportSize({ width, height: 900 });
         const problems = await page.evaluate(() => {

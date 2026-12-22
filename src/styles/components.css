@@ -7465,3 +7465,29 @@ a.btn {
 .sc-result .field textarea {
   min-height: 9rem;
 }
+
+/* File toolkit pages: orange headline tile, and the upload card's frame. */
+.sc-cat-files .sc-result .result-row-primary {
+  background: linear-gradient(135deg, #c2410c, #ea580c 55%, #f59e0b);
+}
+
+.sc-upload {
+  min-width: 0;
+}
+
+.sc-cat-files .sc-upload .sc-head-icon {
+  background: linear-gradient(135deg, #ea580c, #f97316);
+}
+
+.sc-result .pdf-output,
+.sc-result .result-panel.sc-tiles {
+  margin-top: var(--space-4);
+}
+
+.pdf-tool.sc-main .sc-form > .field + .field {
+  margin-top: var(--space-4);
+}
+
+.pdf-output .sc-tile-value {
+  font-size: 1.05rem;
+}

@@ -701,3 +701,25 @@ earlier). The calculators are unchanged.
 - Card headings must not repeat a control's name (a card called "Cleaned text" around a text
   box called "Cleaned text" gives screen readers two things with one name);
   `tests/redesignNames.test.ts` checks this on every redesigned page in both languages.
+
+## Page redesign: Privacy-First File Tools
+
+Image Converter, Image Resizer, Image Cropper, Create PDF, PDF Merge & Split, PDF Page Tools
+and Reduce PDF Size use the shared `showcase()` layout (Image Compressor and the Photo &
+Signature Resizer were redesigned earlier). Image decoding, encoding and the PDF operations are
+unchanged.
+
+- **Upload card:** `showcase()` gained an optional `upload` heading for the image tools' file
+  card. It now picks the settings card as the real `<form>`, because the image upload card also
+  carries `.tool-form`; an existing settings heading (with its id) is replaced, not duplicated.
+- **PDF tools restructured:** the four tools were one loose section with non-site button
+  classes. They now have a form card (site `btn` buttons) and a "Your PDF" result card with an
+  empty state, the downloaded file's name and size as tiles, and the size comparison of Reduce
+  PDF Size as tiles. Page text (intro, features, how it works, uses) in both languages.
+- **Fixed:** in PDF Merge & Split the "Page range" field showed on load although it only
+  applies to "Extract page range".
+- **Illustrations:** `src/ui/art/fileHeroes.ts` (format badges, resize frame, crop frame, PDF
+  create/merge/page order/size). Orange headline tiles for this toolkit.
+- **No examples** on these pages: they need the user's own file.
+- Tests: `tests/filesRedesign.test.ts`; the heading-name test and `e2e/redesign-layout.spec.ts`
+  now cover 17 pages.
